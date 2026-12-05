@@ -1,0 +1,32 @@
+name: Upload Sill 0.6.3 Simplified Chinese release assets
+on:
+  push:
+    branches: [release/zh-hans-0.6.3-1]
+    paths: [.github/workflows/publish-localized-build.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify build and attach its assets to the draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.6.3-zh-Hans.1
+          run=47308803298
+          sha=e8ec9e4b2ee43eb8574c3cae992104b57cc5182d
+          test "$(gh run view "$run" --json headSha --jq .headSha)" = "$sha"
+          test "$(gh release view "$tag" --json targetCommitish,isDraft --jq '.targetCommitish + ":" + (.isDraft|tostring)')" = "$sha:true"
+          gh run download "$run" -n Sill-zh-Hans-macOS -n Sill-zh-Hans-IPA -D artifacts
+          dmg=artifacts/Sill-zh-Hans-macOS/Sill-zh-Hans-macOS.dmg
+          ipa=artifacts/Sill-zh-Hans-IPA/Sill-zh-Hans-unsigned.ipa
+          test -s "$dmg"
+          unzip -tq "$ipa"
+          gh release upload "$tag" "$dmg" "$ipa"
+          test "$(gh release view "$tag" --json assets --jq '[.assets[] | select(.state == "uploaded" and .size > 0)] | length')" = 2

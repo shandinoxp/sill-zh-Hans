@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import time
+import uuid
 
 
 def simctl(*args, timeout=45, capture=False, check=True):
@@ -20,7 +21,7 @@ def simctl(*args, timeout=45, capture=False, check=True):
     )
 
 
-def capture(device, bundle, app, out, family, verify):
+def capture(device, bundle, app, out, family):
     udid = device["udid"]
     print(f'{family}: {device["name"]} ({device["runtime"]}), {device["state"]}', flush=True)
     started = device["state"] != "Booted"
@@ -30,21 +31,26 @@ def capture(device, bundle, app, out, family, verify):
         simctl("bootstatus", udid, "-b", timeout=540)
         simctl("install", udid, app, timeout=300)
         layout = "700x900" if family == "iPad" else "390x650"
-        for language, locale in (("en", "en_US"), ("zh-Hans", "zh_CN")):
+        container = Path(simctl("get_app_container", udid, bundle, "data",
+                                timeout=90, capture=True).stdout.strip())
+        captures = []
+        for language, locale, title in (("en", "en_US", "Done"), ("zh-Hans", "zh_CN", "完成")):
+            probe = uuid.uuid4()
+            marker = container / "tmp" / f"sill-screenshot-{probe}.txt"
             simctl("launch", "--terminate-running-process", udid, bundle,
                    "-AppleLanguages", f"({language})", "-AppleLocale", locale,
-                   "-SillLayout", layout, "-SillSettings", "1", timeout=240)
+                   "-SillLayout", layout, "-SillSettings", "1", "-SillScreenshotProbe", probe,
+                   timeout=240)
+            wait_for_settings(marker, title)
+            time.sleep(2)
             target = out / f"{family}-{language}.png"
-            for delay in (4, 6, 10):
-                time.sleep(delay)
-                simctl("io", udid, "screenshot", "--type=png", target, timeout=90)
-                result = subprocess.run(
-                    [verify, language, target], timeout=30, check=False,
-                )
-                if result.returncode == 0:
-                    break
-            else:
-                raise RuntimeError(f"Settings did not display in {language}")
+            simctl("io", udid, "screenshot", "--type=png", target, timeout=90)
+            data = target.read_bytes()
+            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+                raise RuntimeError(f"Invalid screenshot: {target}")
+            captures.append(data)
+        if captures[0] == captures[1]:
+            raise RuntimeError(f"{family} screenshots are identical")
     finally:
         try:
             if started:
@@ -55,12 +61,24 @@ def capture(device, bundle, app, out, family, verify):
             print(f"Simulator cleanup: {error}", file=sys.stderr, flush=True)
 
 
+def wait_for_settings(marker, expected):
+    deadline = time.monotonic() + 90
+    while not marker.is_file():
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"Settings did not appear with the {expected!r} button")
+        time.sleep(0.5)
+    actual = marker.read_text(encoding="utf-8")
+    marker.unlink()
+    if actual != expected:
+        raise RuntimeError(f"Settings displayed {actual!r}, expected {expected!r}")
+    print(f"Verified that the Settings pane displayed {actual!r}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("app", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("family", choices=("iPhone", "iPad"))
-    parser.add_argument("verify", type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.app / "Info.plist").open("rb") as info:
@@ -79,7 +97,7 @@ def main():
     devices.sort(key=priority)
     for device in devices[:2]:
         try:
-            capture(device, bundle, args.app, args.out, args.family, args.verify)
+            capture(device, bundle, args.app, args.out, args.family)
             return
         except (subprocess.SubprocessError, RuntimeError) as error:
             print(f'{device["name"]}: {error}', file=sys.stderr, flush=True)

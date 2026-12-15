@@ -490,8 +490,19 @@ struct HostSettingsPanel: View {
         }
     }
 
+    #if DEBUG
+    // Cloud screenshot tests wait for the real Settings button to appear in the requested language.
+    private static func reportScreenshotTitle(_ title: String) {
+        guard let probe = UserDefaults.standard.string(forKey: "SillScreenshotProbe"),
+              UUID(uuidString: probe) != nil else { return }
+        let marker = FileManager.default.temporaryDirectory.appendingPathComponent("sill-screenshot-\(probe).txt")
+        try? title.write(to: marker, atomically: true, encoding: .utf8)
+    }
+    #endif
+
     private func headerRow(words: CGFloat?) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        let done = NSLocalizedString("Done", comment: "")
+        return HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 // The page's title: the Mac's name, larger than the panel's headline.
                 Text(client.macName.isEmpty ? "Mac" : client.macName)
@@ -556,7 +567,10 @@ struct HostSettingsPanel: View {
             // padding and the shape sit inside the label, which is what the button hit-tests, and
             // the layout takes them back outside.
             Button(action: close) {
-                Text(NSLocalizedString("Done", comment: ""))
+                Text(done)
+                    #if DEBUG
+                    .onAppear { Self.reportScreenshotTitle(done) }
+                    #endif
                     .padding(.vertical, 11)
                     .padding(.horizontal, 4)
                     .contentShape(Rectangle())

@@ -430,24 +430,24 @@ package enum PrivacyPolicy {
         // Settings › Devices
         package static let toggle = NSLocalizedString("Lock this Mac when the last device leaves", comment: "")
         /// The two switches under it, shown while it is on.
-        package static let sleepToggle = "Turn off its display too"
-        package static let awayToggle = "Only after a device away from home"
+        package static let sleepToggle = NSLocalizedString(NSLocalizedString("Turn off its display too", comment: ""), comment: "")
+        package static let awayToggle = NSLocalizedString("Only after a device away from home", comment: "")
         /// Run 9 of PR #400: shown while Darken this Mac's screen is on too.
-        package static let unlockHereToggle = "Not if you unlocked it here meanwhile"
+        package static let unlockHereToggle = NSLocalizedString("Not if you unlocked it here meanwhile", comment: "")
         /// Noah, 2026-12-08: the wait's picker, shown while the switch is on; its choices `seconds(5)` and `seconds(30)`.
-        package static let waitPicker = "Wait before locking"
-        package static let footnoteOff = "For a Mac you use from afar: once you’re done, it locks itself, so whoever walks up to it finds its lock screen."
+        package static let waitPicker = NSLocalizedString("Wait before locking", comment: "")
+        package static let footnoteOff = NSLocalizedString("For a Mac you use from afar: once you’re done, it locks itself, so whoever walks up to it finds its lock screen.", comment: "")
         /// `unlockHere`: Not if you unlocked it here meanwhile is on, with darkening on (run 9). `wait`: Wait before locking;
         /// `drop`: a dropped connection's wait, said when it is longer.
         package static func footnoteOn(_ wait: Double, drop: Double? = nil, sleeps: Bool = true, onlyAway: Bool = false,
                                        unlockHere: Bool = false) -> String {
-            "This Mac locks \(seconds(wait)) after the last iPhone or iPad leaves"
-                + (longer(drop, than: wait).map { " (\(seconds($0)) if its connection drops, so one that comes back by then doesn’t lock it)" }
-                    ?? " (a connection that drops and comes back within that time doesn’t lock it)")
-                + (sleeps ? ", and its display goes to sleep." : ".")
-                + (onlyAway ? " Only when one of them connected from away from home, through a VPN or over the internet: devices used only at home leave it as it is." : "")
-                + (unlockHere ? " Not when you unlocked it here at the Mac while one was connected: you’re at it." : "")
-                + " A paired device can unlock it again with your password."
+            String(format: NSLocalizedString("This Mac locks %1$@ after the last iPhone or iPad leaves", comment: ""), displaySeconds(wait))
+                + (longer(drop, than: wait).map { String(format: NSLocalizedString(" (%1$@ if its connection drops, so one that comes back by then doesn’t lock it)", comment: ""), displaySeconds($0)) }
+                    ?? NSLocalizedString(" (a connection that drops and comes back within that time doesn’t lock it)", comment: ""))
+                + (sleeps ? NSLocalizedString(", and its display goes to sleep.", comment: "") : ".")
+                + (onlyAway ? NSLocalizedString(" Only when one of them connected from away from home, through a VPN or over the internet: devices used only at home leave it as it is.", comment: "") : "")
+                + (unlockHere ? NSLocalizedString(" Not when you unlocked it here at the Mac while one was connected: you’re at it.", comment: "") : "")
+                + NSLocalizedString(" A paired device can unlock it again with your password.", comment: "")
         }
         package static let noDisplayWarning = NSLocalizedString("This Mac has no display to show its lock screen on, so Sill won’t lock it: you couldn’t type its password from a device.", comment: "")
         package static func failedWarning(_ why: String) -> String { String(format: NSLocalizedString("Sill couldn’t lock this Mac the last time: %1$@.", comment: ""), String(describing: why)) }

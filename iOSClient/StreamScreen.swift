@@ -1655,8 +1655,8 @@ struct StreamScreen: View {
         let what = [has(f.menus, "Menus button"), has(f.holdThenDrag, "hold then drag"),
                     "\(f.desktopStops) Desktop stop\(f.desktopStops == 1 ? "" : "s")" + (f.virtualDesktopStop ? ", the last the Virtual Desktop" : ""),
                     f.virtualDesktop.map { "Virtual Desktop " + ($0 ? "on" : "off") } ?? "no Virtual Desktop setting",
-                    has(f.fullScreen, "Full Screen"), offered(f.arrowKeys, "Arrow Keys"), offered(f.hideThumbnails, "Hide Thumbnails"),
-                    offered(f.trackpadMode, "Trackpad mode"), has(f.holdToLock, "Hold to Lock"), has(f.appIcon, "App Icon"),
+                    has(f.fullScreen, NSLocalizedString("Full Screen", comment: "")), offered(f.arrowKeys, NSLocalizedString("Arrow Keys", comment: "")), offered(f.hideThumbnails, "Hide Thumbnails"),
+                    offered(f.trackpadMode, "Trackpad mode"), has(f.holdToLock, "Hold to Lock"), has(f.appIcon, NSLocalizedString("App Icon", comment: "")),
                     f.virtualDesktopApps.map { "Virtual Desktop apps " + ($0 ? "on" : "off") } ?? "no Virtual Desktop apps setting",
                     has(f.files, "files")]
         return "tour: card \(run.at.rawValue) (\(copy.title)): \(copy.rows.count) rows; " + what.joined(separator: ", ")

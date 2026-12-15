@@ -227,12 +227,12 @@ enum StatusText {
         if count > 0 {
             let who = count == 1 ? (s.devices[0].name.map(shortName) ?? NSLocalizedString("a Device", comment: "")) : String(format: NSLocalizedString("%1$@ Devices", comment: ""), String(describing: count))
             // The off-console view (docs/off-console-plan.md): what the devices see is not this Mac's screen.
-            if s.stream != nil { return ("Streaming to \(who)", s.offConsoleView ? offConsoleViewSubtitle : nil) }
-            let connected = count == 1 ? (s.devices[0].name.map(shortName) ?? "Device") : "\(count) Devices"
+            if s.stream != nil { return (String(format: NSLocalizedString("Streaming to %1$@", comment: ""), String(describing: who)), s.offConsoleView ? offConsoleViewSubtitle : nil) }
+            let connected = count == 1 ? (s.devices[0].name.map(shortName) ?? NSLocalizedString("Device", comment: "")) : String(format: NSLocalizedString("%1$@ Devices", comment: ""), String(describing: count))
             // A device recording says so instead of "Pick a window…" (`present` puts it first); a capture macOS
             // stopped (CaptureRestart): what Sill does about it, else the usual ask.
-            let pick = recordingSubtitle(s) == nil ? "Pick a window on the device to start streaming." : nil
-            return ("\(connected) Connected", s.offConsoleView ? offConsoleViewSubtitle : s.captureNote ?? pick)
+            let pick = recordingSubtitle(s) == nil ? NSLocalizedString("Pick a window on the device to start streaming.", comment: "") : nil
+            return (String(format: NSLocalizedString("%1$@ Connected", comment: ""), String(describing: connected)), s.offConsoleView ? offConsoleViewSubtitle : s.captureNote ?? pick)
         }
         if case .advertising(let name) = s.network {
             return (NSLocalizedString("Waiting for a Device", comment: ""), String(format: NSLocalizedString("Open Sill on your iPhone or iPad. This Mac appears as “%1$@”.", comment: ""), String(describing: name)))
@@ -250,8 +250,8 @@ enum StatusText {
         let recording = s.devices.filter(\.recording)
         switch recording.count {
         case 0: return nil
-        case 1: return "\(recording[0].name.map(shortName) ?? "A device") is recording the stream."
-        default: return "\(recording.count) devices are recording the stream."
+        case 1: return String(format: NSLocalizedString("%1$@ is recording the stream.", comment: ""), String(describing: recording[0].name.map(shortName) ?? "A device"))
+        default: return String(format: NSLocalizedString("%1$@ devices are recording the stream.", comment: ""), String(describing: recording.count))
         }
     }
 
@@ -341,7 +341,7 @@ enum StatusText {
         let name = d.name ?? d.endpoint
         let symbol = name.localizedCaseInsensitiveContains("iphone") ? "iphone" : "ipad"
         var parts: [String] = []
-        if d.recording { parts.append("Recording") }
+        if d.recording { parts.append(NSLocalizedString("Recording", comment: "")) }
         if let link = d.link {
             parts.append(linkWords(link, fps: d.fps, rttMs: d.rttMs))
         } else if let fps = d.fps, let age = d.frameAgeMs, let rtt = d.rttMs {

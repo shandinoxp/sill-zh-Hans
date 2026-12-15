@@ -123,7 +123,7 @@ struct ClipboardPasteButton: View {
         .buttonBorderShape(.capsule)
         .labelStyle(.titleAndIcon)
         .tint(Palette.accent)
-        .accessibilityHint(ClipboardPolicy.Copy.pasteHint(mac: client.macName.isEmpty ? "the Mac" : client.macName,
+        .accessibilityHint(ClipboardPolicy.Copy.pasteHint(mac: client.macName.isEmpty ? NSLocalizedString("the Mac", comment: "") : client.macName,
                                                           device: StreamClient.deviceWord, rightAway: pasteRightAway, images: images))
     }
 

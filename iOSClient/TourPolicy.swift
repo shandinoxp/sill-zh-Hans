@@ -617,7 +617,7 @@ enum TourPolicy {
     static let whatsNewRelease = "0.7"
 
     /// The picture's card in Trackpad mode (TouchMode.trackpad).
-    static let trackpadCardTitle = "The Picture Is a Trackpad"
+    static let trackpadCardTitle = NSLocalizedString("The Picture Is a Trackpad", comment: "")
 
     /// The title as VoiceOver reads it: its place in the run, when the run has more than one card.
     static func spokenTitle(_ copy: TourCopy, index: Int, count: Int) -> String {
@@ -657,27 +657,27 @@ enum TourPolicy {
             direct.trackpadMode = false
             let touch = copy(.touch, layout, mac: mac, device: device, voiceOver: voiceOver, firstOfRun: firstOfRun,
                              keysOnItsSide: keysOnItsSide, thumbnails: thumbnails, features: direct)
-            var rows = [row("hand.point.up.left", [strong("Drag"), plain(" to move the pointer, "), strong("tap"), plain(" to click where it is.")]),
-                        row("hand.tap", [strong("Tap with two fingers"), plain(" to right-click, "), strong("drag with two fingers"), plain(" to scroll.")]),
-                        row("hand.draw", [strong("Touch and hold"), plain(", "), strong("then drag"), plain(", to move a window or select text.")])]
-            if iPad { rows.append(row("applepencil", [strong("Apple Pencil"), plain(" still clicks and drags where it touches.")])) }
+            var rows = [row("hand.point.up.left", [strong(NSLocalizedString("Drag", comment: "")), plain(NSLocalizedString(" to move the pointer, ", comment: "")), strong("tap"), plain(NSLocalizedString(" to click where it is.", comment: ""))]),
+                        row("hand.tap", [strong(NSLocalizedString("Tap with two fingers", comment: "")), plain(NSLocalizedString(" to right-click, ", comment: "")), strong(NSLocalizedString("drag with two fingers", comment: "")), plain(NSLocalizedString(" to scroll.", comment: ""))]),
+                        row("hand.draw", [strong(NSLocalizedString("Touch and hold", comment: "")), plain(", "), strong(NSLocalizedString("then drag", comment: "")), plain(NSLocalizedString(", to move a window or select text.", comment: ""))])]
+            if iPad { rows.append(row("applepencil", [strong("Apple Pencil"), plain(NSLocalizedString(" still clicks and drags where it touches.", comment: ""))])) }
             return TourCopy(title: trackpadCardTitle, subtitle: touch.subtitle, rows: rows, hint: touch.hint)
         case .touch:
             // The hold's row follows this device's Hold, Then Drag (TouchHold, PR #292): on, the default since
             // Noah's 2026-11-20, the drag after the scroll; off, the drag's row is the scroll's alone.
             var rows = [row("hand.tap", [strong(NSLocalizedString("Tap", comment: "")), plain(NSLocalizedString(" to click, ", comment: "")), strong(NSLocalizedString("touch and hold", comment: "")), plain(NSLocalizedString(" to right-click.", comment: ""))]),
                         features.holdThenDrag
-                            ? row("hand.draw", [strong("Drag"), plain(" to scroll, or "), strong("hold, then drag"), plain(" to move a window or select text.")])
-                            : row("hand.draw", [strong("Drag"), plain(" to scroll.")]),
+                            ? row("hand.draw", [strong(NSLocalizedString("Drag", comment: "")), plain(NSLocalizedString(" to scroll, or ", comment: "")), strong(NSLocalizedString("hold, then drag", comment: "")), plain(NSLocalizedString(" to move a window or select text.", comment: ""))])
+                            : row("hand.draw", [strong(NSLocalizedString("Drag", comment: "")), plain(NSLocalizedString(" to scroll.", comment: ""))]),
                         // Pinch to zoom (StreamZoom, PR #196): this device's alone, 1× to 5× about the pinch. Under
                         // Pinch's Zoom on ‹Mac› (PinchRouting, PR #261) the pinch is the Mac's instead, and with
                         // Rotate on ‹Mac› a turn too.
                         features.pinchOnMac
                             ? row("plus.magnifyingglass", features.rotateOnMac
-                                ? [strong("Pinch"), plain(" or "), strong("turn two fingers"), plain(" to zoom or rotate what’s under them on \(mac), as its trackpad would.")]
-                                : [strong("Pinch"), plain(" to zoom what’s under your fingers on \(mac), as its trackpad would.")])
-                            : row("plus.magnifyingglass", [strong("Pinch"), plain(" to zoom in, up to 5×.")])]
-            if iPad { rows.append(row("applepencil", [strong("Apple Pencil"), plain(" works as a mouse.")])) }
+                                ? [strong(NSLocalizedString("Pinch", comment: "")), plain(NSLocalizedString(" or ", comment: "")), strong(NSLocalizedString("turn two fingers", comment: "")), plain(String(format: NSLocalizedString(" to zoom or rotate what’s under them on %1$@, as its trackpad would.", comment: ""), String(describing: mac)))]
+                                : [strong(NSLocalizedString("Pinch", comment: "")), plain(String(format: NSLocalizedString(" to zoom what’s under your fingers on %1$@, as its trackpad would.", comment: ""), String(describing: mac)))])
+                            : row("plus.magnifyingglass", [strong(NSLocalizedString("Pinch", comment: "")), plain(NSLocalizedString(" to zoom in, up to 5×.", comment: ""))])]
+            if iPad { rows.append(row("applepencil", [strong("Apple Pencil"), plain(NSLocalizedString(" works as a mouse.", comment: ""))])) }
             let hint: String
             switch layout {
             case .landscape: hint = String(format: NSLocalizedString("The picture of %1$@ fills the screen below the bar.", comment: ""), String(describing: mac))
@@ -782,7 +782,7 @@ enum TourPolicy {
     static func whatsNewRows(mac: String, device: String, voiceOver: Bool, features f: TourFeatures) -> [TourRow] {
         var rows: [TourRow] = []
         // StreamProtocol's VirtualDesktopWords.name, which the check holds it to: the app's TourPolicy imports no StreamProtocol.
-        let vd = "Virtual Desktop"
+        let vd = NSLocalizedString("Virtual Desktop", comment: "")
         // The Virtual Desktop (#408): this device as another screen for the Mac, the Desktop button's last stop. With
         // Open Apps on the Virtual Desktop on (#452, the default), an app opened from the Apps list while there opens
         // there (VirtualDesktopWords.appsFootnote).
@@ -790,53 +790,53 @@ enum TourPolicy {
         case true?:
             let apps = f.virtualDesktopApps == true
             rows.append(voiceOver
-                ? row("rectangle.dashed", [strong(vd), plain(" makes this \(device) another screen for \(mac): "), strong("Desktop"),
-                                           plain(apps ? " reaches it, and apps open there." : " reaches it.")])
-                : row("rectangle.dashed", [strong(vd), plain(" makes this \(device) another screen for \(mac). Tap "), strong("Desktop"),
-                                           plain(apps ? " to reach it; apps open there." : " to reach it.")]))
+                ? row("rectangle.dashed", [strong(vd), plain(String(format: NSLocalizedString(" makes this %1$@ another screen for %2$@: ", comment: ""), String(describing: device), String(describing: mac))), strong(NSLocalizedString("Desktop", comment: "")),
+                                           plain(apps ? NSLocalizedString(" reaches it, and apps open there.", comment: "") : NSLocalizedString(" reaches it.", comment: ""))])
+                : row("rectangle.dashed", [strong(vd), plain(String(format: NSLocalizedString(" makes this %1$@ another screen for %2$@. Tap ", comment: ""), String(describing: device), String(describing: mac))), strong(NSLocalizedString("Desktop", comment: "")),
+                                           plain(apps ? NSLocalizedString(" to reach it; apps open there.", comment: "") : NSLocalizedString(" to reach it.", comment: ""))]))
         case false?:
-            rows.append(row("rectangle.dashed", [strong(vd), plain(", in Settings, makes this \(device) another screen for \(mac).")]))
+            rows.append(row("rectangle.dashed", [strong(vd), plain(String(format: NSLocalizedString(", in Settings, makes this %1$@ another screen for %2$@.", comment: ""), String(describing: device), String(describing: mac)))]))
         case nil:
-            rows.append(row("rectangle.dashed", [strong(vd), plain(": update Sill on \(mac) to make this \(device) another screen for it.")]))
+            rows.append(row("rectangle.dashed", [strong(vd), plain(String(format: NSLocalizedString(": update Sill on %1$@ to make this %2$@ another screen for it.", comment: ""), String(describing: mac), String(describing: device)))]))
         }
         let newMac = f.virtualDesktop != nil
         // Touch Mode (#178): a touch on the picture, which VoiceOver has no way to make.
         if let trackpad = f.trackpadMode, !voiceOver {
             rows.append(trackpad
-                ? row("hand.point.up.left", [strong(touchModeTitle), plain(" is \(TouchMode.trackpad.title): the picture works as \(mac)’s trackpad.")])
-                : row("hand.point.up.left", [strong(touchModeTitle), plain(", in Settings: choose \(TouchMode.trackpad.title) to use the picture as \(mac)’s trackpad.")]))
+                ? row("hand.point.up.left", [strong(touchModeTitle), plain(String(format: NSLocalizedString(" is %1$@: the picture works as %2$@’s trackpad.", comment: ""), String(describing: TouchMode.trackpad.title), String(describing: mac)))])
+                : row("hand.point.up.left", [strong(touchModeTitle), plain(String(format: NSLocalizedString(", in Settings: choose %1$@ to use the picture as %2$@’s trackpad.", comment: ""), String(describing: TouchMode.trackpad.title), String(describing: mac)))]))
         }
         // Hold to Lock Modifiers (#268), off by default; VoiceOver locks a cap with its action instead of a hold.
-        let caps = "cmd, opt, ctrl or shift", capsSpoken = "Command, Option, Control or Shift"
+        let caps = NSLocalizedString("cmd, opt, ctrl or shift", comment: ""), capsSpoken = NSLocalizedString("Command, Option, Control or Shift", comment: "")
         switch (f.holdToLock, voiceOver) {
         case (true, false):
-            rows.append(row("lock.fill", [strong(holdToLockTitle), plain(" is on: hold \(caps) a second to keep it on.")],
-                            spoken: "\(holdToLockTitle) is on: hold \(capsSpoken) a second to keep it on."))
+            rows.append(row("lock.fill", [strong(holdToLockTitle), plain(String(format: NSLocalizedString(" is on: hold %1$@ a second to keep it on.", comment: ""), String(describing: caps)))],
+                            spoken: String(format: NSLocalizedString("%1$@ is on: hold %2$@ a second to keep it on.", comment: ""), String(describing: holdToLockTitle), String(describing: capsSpoken))))
         case (false, false):
-            rows.append(row("lock.fill", [strong(holdToLockTitle), plain(", in Settings: hold \(caps) a second to keep it on.")],
-                            spoken: "\(holdToLockTitle), in Settings: hold \(capsSpoken) a second to keep it on."))
+            rows.append(row("lock.fill", [strong(holdToLockTitle), plain(String(format: NSLocalizedString(", in Settings: hold %1$@ a second to keep it on.", comment: ""), String(describing: caps)))],
+                            spoken: String(format: NSLocalizedString("%1$@, in Settings: hold %2$@ a second to keep it on.", comment: ""), String(describing: holdToLockTitle), String(describing: capsSpoken))))
         case (true, true):
-            rows.append(row("lock.fill", [strong(holdToLockTitle), plain(" is on: \(capsSpoken) can lock with their \(holdToLockAction) action.")]))
+            rows.append(row("lock.fill", [strong(holdToLockTitle), plain(String(format: NSLocalizedString(" is on: %1$@ can lock with their %2$@ action.", comment: ""), String(describing: capsSpoken), String(describing: holdToLockAction)))]))
         case (false, true):
-            rows.append(row("lock.fill", [strong(holdToLockTitle), plain(", in Settings, lets \(capsSpoken) lock until released.")]))
+            rows.append(row("lock.fill", [strong(holdToLockTitle), plain(String(format: NSLocalizedString(", in Settings, lets %1$@ lock until released.", comment: ""), String(describing: capsSpoken)))]))
         }
         // App Icon (#390): where iOS can change it.
         if f.appIcon {
-            rows.append(row("app.badge", [strong(AppIconChoice.Copy.title), plain(", in Settings, changes Sill’s icon on this \(device).")]))
+            rows.append(row("app.badge", [strong(AppIconChoice.Copy.title), plain(String(format: NSLocalizedString(", in Settings, changes Sill’s icon on this %1$@.", comment: ""), String(describing: device)))]))
         }
         // Darkening the Mac's screen (#400): Sill for Mac's Settings › Devices. Last; set B's rows go before it.
         let darken = newMac
-            ? row("eye.slash", [strong("Darken"), plain(" \(mac)’s screen while you use it: Sill on \(mac), Settings › \(macDevicesTab).")])
+            ? row("eye.slash", [strong(NSLocalizedString("Darken", comment: "")), plain(String(format: NSLocalizedString(" %1$@’s screen while you use it: Sill on %2$@, Settings › %3$@.", comment: ""), String(describing: mac), String(describing: mac), String(describing: macDevicesTab)))])
             : nil
         // Set B, where the five leave room: Start Recording (#284, every Mac), then Send Files and Send Photos (#391,
         // where this session may send).
         var room = 5 - rows.count - (darken == nil ? 0 : 1)
         if room > 0 {
-            rows.append(row("record.circle", [strong(startRecordingTitle), plain(", in Settings, records the picture to \(recordingsFolder).")]))
+            rows.append(row("record.circle", [strong(startRecordingTitle), plain(String(format: NSLocalizedString(", in Settings, records the picture to %1$@.", comment: ""), String(describing: recordingsFolder)))]))
             room -= 1
         }
         if room > 0, f.files {
-            rows.append(row("square.and.arrow.up", [strong("Send Files"), plain(" and "), strong("Send Photos"), plain(", in Settings, send them to \(mac).")]))
+            rows.append(row("square.and.arrow.up", [strong(NSLocalizedString("Send Files", comment: "")), plain(NSLocalizedString(" and ", comment: "")), strong(NSLocalizedString("Send Photos", comment: "")), plain(String(format: NSLocalizedString(", in Settings, send them to %1$@.", comment: ""), String(describing: mac)))]))
         }
         if let darken { rows.append(darken) }
         return rows
@@ -845,13 +845,13 @@ enum TourPolicy {
     /// Settings' and Sill for Mac's names What's New gives, each as its own screen writes it; the check holds them
     /// to their sources' words (HostSettingsPanel's Touch Mode row, ModifierLock.Copy, RecordingPolicy.Copy, the Mac's
     /// SettingsWindow tabs), which this file does not compile with.
-    static let touchModeTitle = "Touch Mode"
-    static let holdToLockTitle = "Hold to Lock Modifiers"
+    static let touchModeTitle = NSLocalizedString("Touch Mode", comment: "")
+    static let holdToLockTitle = NSLocalizedString("Hold to Lock Modifiers", comment: "")
     /// ModifierLock.Copy.lockAction: a cap's accessibility action with the switch on.
-    static let holdToLockAction = "Lock until released"
-    static let startRecordingTitle = "Start Recording"
-    static let recordingsFolder = "Files › Sill Recordings"
-    static let macDevicesTab = "Devices"
+    static let holdToLockAction = NSLocalizedString("Lock until released", comment: "")
+    static let startRecordingTitle = NSLocalizedString("Start Recording", comment: "")
+    static let recordingsFolder = NSLocalizedString("Files › Sill Recordings", comment: "")
+    static let macDevicesTab = NSLocalizedString("Devices", comment: "")
 
     /// Arrow Keys (PhoneKeyRow, #410), on the laptop card (`this row`, the one it lights) and What's New (`the
     /// key row`): off, where it is and what it adds; on, how to reach them. VoiceOver hears the arrows' names.

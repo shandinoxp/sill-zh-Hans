@@ -1363,16 +1363,20 @@ for vd in [nil, false, true] as [Bool?] { for apps in [nil, false, true] as [Boo
 check(newCombos == 864, "What's New's combinations: \(newCombos)")
 // Its words are their screens' own (the files this check does not compile, read as text).
 func source(_ path: String) -> String { (try? String(contentsOfFile: path, encoding: .utf8)) ?? "" }
-check(source("iOSClient/HostSettingsPanel.swift").contains("AdaptiveRow(title: \"\(TourPolicy.touchModeTitle)\", since: nil)")
+func lookup(_ path: String, _ key: String) -> Bool {
+    source(path).contains("NSLocalizedString(\\"\(key)\\", comment:")
+}
+
+check(lookup("iOSClient/HostSettingsPanel.swift", TourPolicy.touchModeTitle)
       && TouchMode.trackpad.title == "Trackpad" && AppIconChoice.Copy.title == "App Icon", "Touch Mode's row, its Trackpad and App Icon as Settings writes them")
-check(source("iOSClient/KeyChords.swift").contains("static let title = \"\(TourPolicy.holdToLockTitle)\"")
-      && source("iOSClient/KeyChords.swift").contains("static let lockAction = \"\(TourPolicy.holdToLockAction)\""), "Hold to Lock Modifiers and its action as ModifierLock words them")
-check(source("iOSClient/RecordingPolicy.swift").contains("static let start = \"\(TourPolicy.startRecordingTitle)\"")
-      && source("iOSClient/RecordingPolicy.swift").contains("static let folder = \"\(TourPolicy.recordingsFolder)\""), "Start Recording and its folder as RecordingPolicy words them")
-check(source("iOSClient/FilesCopy+Device.swift").contains("\"Send Files to \\(mac)…\"") && source("iOSClient/FilesCopy+Device.swift").contains("\"Send Photos to \\(mac)…\""),
-      "Send Files and Send Photos as their buttons begin")
-check(source("Sources/SillMenuBar/SettingsWindow.swift").contains("case .devices: \"\(TourPolicy.macDevicesTab)\""), "Sill for Mac's Devices tab as its window names it")
-check(source("Sources/SillHost/DarkenPolicy.swift").contains("static let toggle = \"Darken this Mac’s screen\""), "darkening's switch begins with Darken")
+check(lookup("iOSClient/KeyChords.swift", TourPolicy.holdToLockTitle)
+      && lookup("iOSClient/KeyChords.swift", TourPolicy.holdToLockAction), "Hold to Lock Modifiers and its action as ModifierLock words them")
+check(lookup("iOSClient/RecordingPolicy.swift", TourPolicy.startRecordingTitle)
+      && lookup("iOSClient/RecordingPolicy.swift", TourPolicy.recordingsFolder), "Start Recording and its folder as RecordingPolicy words them")
+check(lookup("iOSClient/FilesCopy+Device.swift", "Send Files to %1$@…")
+      && lookup("iOSClient/FilesCopy+Device.swift", "Send Photos to %1$@…"), "Send Files and Send Photos as their buttons begin")
+check(lookup("Sources/SillMenuBar/SettingsWindow.swift", TourPolicy.macDevicesTab), "Sill for Mac's Devices tab as its window names it")
+check(lookup("Sources/SillHost/DarkenPolicy.swift", "Darken this Mac’s screen"), "darkening's switch begins with Darken")
 
 // The budget: one idea a card, at most four rows a basic and five on What's New, no row over 20 words, and these
 // totals for a run (title, subtitle and rows) with everything there; What's New alone is an upgrader's whole tour.

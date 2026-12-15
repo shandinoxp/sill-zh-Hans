@@ -1,3 +1,5 @@
+import Foundation
+
 /// Removable Volumes, macOS's permission for an app to read and write external drives (TCC's
 /// kTCCServiceSystemPolicyRemovableVolumes; System Settings › Privacy & Security › Files & Folders, where
 /// Sill shows once macOS has asked). Sill needs it for the Apps list's look at external drives (#370:
@@ -42,11 +44,11 @@ enum RemovableVolumesPermission {
     }
 
     // Settings › Permissions, the row in the form of Screen Recording's and Accessibility's
-    static let title = "Removable Volumes"
-    static let explanation = "Lets Sill show the apps on your external drives on your iPhone or iPad, and save files from devices to a folder on one. macOS asks the first time Sill needs it."
-    static let allowed = "Allowed"
-    static let openSettings = "Open System Settings…"
-    static let notAsked = "Not asked yet"
+    static let title = NSLocalizedString("Removable Volumes", comment: "")
+    static let explanation = NSLocalizedString("Lets Sill show the apps on your external drives on your iPhone or iPad, and save files from devices to a folder on one. macOS asks the first time Sill needs it.", comment: "")
+    static let allowed = NSLocalizedString("Allowed", comment: "")
+    static let openSettings = NSLocalizedString("Open System Settings…", comment: "")
+    static let notAsked = NSLocalizedString("Not asked yet", comment: "")
     /// Privacy & Security › Files & Folders (PermissionsModel.openPrivacyPane).
     static let anchor = "Privacy_FilesAndFolders"
 
@@ -63,5 +65,5 @@ enum RemovableVolumesPermission {
         guard access == .denied, onAnotherDisk(folderPath) else { return nil }
         return filesRefused
     }
-    static let filesRefused = "If this folder is on an external drive, Sill can’t save files there. Allow Removable Volumes in Settings › Permissions."
+    static let filesRefused = NSLocalizedString("If this folder is on an external drive, Sill can’t save files there. Allow Removable Volumes in Settings › Permissions.", comment: "")
 }

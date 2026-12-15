@@ -454,44 +454,44 @@ enum RecordingPolicy {
     /// Every sentence a person sees or hears of a recording on the device. `device` is "iPad" or "iPhone";
     /// `mac` the Mac's name, or nil for "the Mac".
     enum Copy {
-        static let start = "Start Recording"
-        static let cancel = "Cancel Recording"
-        static let stop = "Stop Recording"
-        static let recordSound = "Record Sound"
-        static let dimmedHint = "Pick a window or the Desktop first."
-        static let starting = "Starting…"
-        static let startingSpoken = "Starting the recording"
-        static let startSpoken = "Recording"
-        static let folder = "Files › Sill Recordings"
+        static let start = NSLocalizedString("Start Recording", comment: "")
+        static let cancel = NSLocalizedString("Cancel Recording", comment: "")
+        static let stop = NSLocalizedString("Stop Recording", comment: "")
+        static let recordSound = NSLocalizedString("Record Sound", comment: "")
+        static let dimmedHint = NSLocalizedString("Pick a window or the Desktop first.", comment: "")
+        static let starting = NSLocalizedString("Starting…", comment: "")
+        static let startingSpoken = NSLocalizedString("Starting the recording", comment: "")
+        static let startSpoken = NSLocalizedString("Recording", comment: "")
+        static let folder = NSLocalizedString("Files › Sill Recordings", comment: "")
 
         /// "Noah’s MacBook Pro", or "the Mac".
         static func mac(_ name: String?) -> String {
-            guard let name, !name.isEmpty else { return "the Mac" }
+            guard let name, !name.isEmpty else { return NSLocalizedString("the Mac", comment: "") }
             return name
         }
 
         /// The same at the start of a sentence: "The Mac".
         static func macFirst(_ name: String?) -> String {
-            guard let name, !name.isEmpty else { return "The Mac" }
+            guard let name, !name.isEmpty else { return NSLocalizedString("The Mac", comment: "") }
             return name
         }
 
         /// "the Mac’s", "Noah’s MacBook Pro’s".
-        static func macs(_ name: String?) -> String { mac(name) + "’s" }
+        static func macs(_ name: String?) -> String { String(format: NSLocalizedString("%1$@’s", comment: ""), mac(name)) }
 
         /// The count over the picture, and what VoiceOver says of it.
         static func count(_ n: Int) -> String { "\(n)" }
-        static func countSpoken(_ n: Int) -> String { n == countFrom ? "Recording in \(n)" : "\(n)" }
+        static func countSpoken(_ n: Int) -> String { n == countFrom ? String(format: NSLocalizedString("Recording in %1$@", comment: ""), String(describing: n)) : "\(n)" }
 
         /// Settings' footnote under the rows: what is recorded, where it goes and for how long, what the Mac
         /// says (`recordings` from its window list), and what turns the sound on.
         static func footnote(mac: String?, device: String, macShowsIt: Bool, soundRow: SoundRow) -> String {
-            var s = "Saves what \(Copy.mac(mac)) shows as a movie in Files › On My \(device) › Sill › Sill Recordings, "
-                + "without Sill’s controls or \(macs(mac)) pointer, until you delete it or Sill. Everything on the screen is "
-                + "recorded, its lock screen and what you type included."
-            s += macShowsIt ? " While it records, Sill’s menu on \(Copy.mac(mac)) says so."
-                            : " \(macFirst(mac)) runs an older Sill, so its menu won’t say that this \(device) is recording."
-            if soundRow == .dimmed { s += " Turn on Send Audio above to record \(macs(mac)) sound." }
+            var s = String(format: NSLocalizedString("Saves what %1$@ shows as a movie in Files › On My %2$@ › Sill › Sill Recordings, ", comment: ""), String(describing: Copy.mac(mac)), String(describing: device))
+                + String(format: NSLocalizedString("without Sill’s controls or %1$@ pointer, until you delete it or Sill. Everything on the screen is ", comment: ""), String(describing: macs(mac)))
+                + NSLocalizedString("recorded, its lock screen and what you type included.", comment: "")
+            s += macShowsIt ? String(format: NSLocalizedString(" While it records, Sill’s menu on %1$@ says so.", comment: ""), String(describing: Copy.mac(mac)))
+                            : String(format: NSLocalizedString(" %1$@ runs an older Sill, so its menu won’t say that this %2$@ is recording.", comment: ""), String(describing: macFirst(mac)), String(describing: device))
+            if soundRow == .dimmed { s += String(format: NSLocalizedString(" Turn on Send Audio above to record %1$@ sound.", comment: ""), String(describing: macs(mac))) }
             return s
         }
 
@@ -502,7 +502,7 @@ enum RecordingPolicy {
         static func light(seconds: Double?, bytes: Int64, minutesLeft: Int?) -> String {
             guard let seconds else { return starting }
             var s = "\(time(seconds)) · \(size(bytes))"
-            if let m = minutesLeft { s += " · \(m) min left" }
+            if let m = minutesLeft { s += String(format: NSLocalizedString(" · %1$@ min left", comment: ""), String(describing: m)) }
             return s
         }
 
@@ -510,15 +510,15 @@ enum RecordingPolicy {
         /// minutes" while low.
         static func lightSpoken(seconds: Double?, bytes: Int64, minutesLeft: Int?) -> String {
             guard let seconds else { return startingSpoken }
-            var s = "Recording, \(spokenTime(seconds)), \(spokenSize(bytes))"
-            if let m = minutesLeft { s += ", space for about \(plural(m, "minute"))" }
+            var s = String(format: NSLocalizedString("Recording, %1$@, %2$@", comment: ""), String(describing: spokenTime(seconds)), String(describing: spokenSize(bytes)))
+            if let m = minutesLeft { s += String(format: NSLocalizedString(", space for about %1$@", comment: ""), String(describing: plural(m, "minute"))) }
             return s
         }
 
         /// The row at the top of Settings while it records: "Recording · 1:42 · 230 MB", and its spoken words.
         static func topRow(seconds: Double?, bytes: Int64, minutesLeft: Int?) -> String {
             guard seconds != nil else { return starting }
-            return "Recording · " + light(seconds: seconds, bytes: bytes, minutesLeft: minutesLeft)
+            return NSLocalizedString("Recording · ", comment: "") + light(seconds: seconds, bytes: bytes, minutesLeft: minutesLeft)
         }
 
         static func topRowSpoken(seconds: Double?, bytes: Int64, minutesLeft: Int?) -> String {
@@ -527,7 +527,7 @@ enum RecordingPolicy {
 
         /// Spoken once when space first runs low.
         static func lowSpoken(_ minutes: Int) -> String {
-            "Space for about \(minutes) more \(minutes == 1 ? "minute" : "minutes") of recording."
+            String(format: NSLocalizedString("Space for about %1$@ more %2$@ of recording.", comment: ""), String(describing: minutes), minutes == 1 ? NSLocalizedString("minute", comment: "") : NSLocalizedString("minutes", comment: ""))
         }
 
         /// "1 minute 42 seconds", "1 hour 2 minutes 3 seconds", "1 hour", "0 seconds": the parts that are not 0.
@@ -545,25 +545,28 @@ enum RecordingPolicy {
             let mb = max(0, bytes) / 1_000_000
             if mb < 1000 { return plural(Int(mb), "megabyte") }
             let tenths = max(0, bytes) / 100_000_000
-            return "\(tenths / 10).\(tenths % 10) gigabytes"
+            return String(format: NSLocalizedString("%1$@.%2$@ gigabytes", comment: ""), String(describing: tenths / 10), String(describing: tenths % 10))
         }
 
-        static func plural(_ n: Int, _ word: String) -> String { "\(n) \(word)\(n == 1 ? "" : "s")" }
+        static func plural(_ n: Int, _ word: String) -> String {
+            let unit = NSLocalizedString(n == 1 ? word : word + "s", comment: "Spoken recording time or size")
+            return String(format: NSLocalizedString("%1$@ %2$@", comment: ""), String(n), unit)
+        }
 
         /// Under Start when there is too little space for it.
         static func noSpace(device: String) -> String {
-            "There isn’t enough space on this \(device) to record. Free up some space first."
+            String(format: NSLocalizedString("There isn’t enough space on this %1$@ to record. Free up some space first.", comment: ""), String(describing: device))
         }
 
         /// The writer's reason in words: out of space, or its own description without the final period.
         static func writerReason(domain: String, code: Int, description: String, device: String) -> String {
             // AVError.diskFull (-11807) and Cocoa's NSFileWriteOutOfSpaceError (640).
             if (domain == "AVFoundationErrorDomain" && code == -11807) || (domain == "NSCocoaErrorDomain" && code == 640) {
-                return "this \(device) ran out of space"
+                return String(format: NSLocalizedString("this %1$@ ran out of space", comment: ""), String(describing: device))
             }
             var s = description.trimmingCharacters(in: .whitespacesAndNewlines)
             while s.hasSuffix(".") { s.removeLast() }
-            if s.isEmpty { return "the movie couldn’t be written" }
+            if s.isEmpty { return NSLocalizedString("the movie couldn’t be written", comment: "") }
             return s.prefix(1).lowercased() + s.dropFirst()
         }
 
@@ -575,30 +578,30 @@ enum RecordingPolicy {
             case .cancel:
                 return nil
             case .gaveUp:
-                var s = "Couldn’t start recording: \(Copy.mac(mac)) didn’t send a full picture."
-                if !macTakesAsks { s += " Update Sill on \(Copy.mac(mac)), then try again." }
+                var s = String(format: NSLocalizedString("Couldn’t start recording: %1$@ didn’t send a full picture.", comment: ""), String(describing: Copy.mac(mac)))
+                if !macTakesAsks { s += String(format: NSLocalizedString(" Update Sill on %1$@, then try again.", comment: ""), String(describing: Copy.mac(mac))) }
                 return s
             case .writerFailed(let why):
-                return movies > 0 ? "Recording stopped: \(why). What was recorded is in \(folder)."
-                                  : "Couldn’t save the recording: \(why)."
+                return movies > 0 ? String(format: NSLocalizedString("Recording stopped: %1$@. What was recorded is in %2$@.", comment: ""), String(describing: why), String(describing: folder))
+                                  : String(format: NSLocalizedString("Couldn’t save the recording: %1$@.", comment: ""), String(describing: why))
             default:
                 break
             }
             if let failure {
-                return movies > 0 ? "Recording stopped: \(failure). What was recorded is in \(folder)."
-                                  : "Couldn’t save the recording: \(failure)."
+                return movies > 0 ? String(format: NSLocalizedString("Recording stopped: %1$@. What was recorded is in %2$@.", comment: ""), String(describing: failure), String(describing: folder))
+                                  : String(format: NSLocalizedString("Couldn’t save the recording: %1$@.", comment: ""), String(describing: failure))
             }
-            guard movies > 0 else { return "Nothing was recorded." }
+            guard movies > 0 else { return NSLocalizedString("Nothing was recorded.", comment: "") }
             switch ending {
             case .space:
-                return "Recording stopped: this \(device) is almost out of space. What was recorded is in \(folder)."
+                return String(format: NSLocalizedString("Recording stopped: this %1$@ is almost out of space. What was recorded is in %2$@.", comment: ""), String(describing: device), String(describing: folder))
             case .leftScreen, .deviceLocked:
-                return "Your recording was saved when Sill left the screen. It’s in \(folder)."
+                return String(format: NSLocalizedString("Your recording was saved when Sill left the screen. It’s in %1$@.", comment: ""), String(describing: folder))
             case .sessionEnded:
-                return "Your recording was saved when the session ended. It’s in \(folder)."
+                return String(format: NSLocalizedString("Your recording was saved when the session ended. It’s in %1$@.", comment: ""), String(describing: folder))
             default:
-                return movies == 1 ? "Saved to \(folder)."
-                                   : "Saved \(movies) movies to \(folder), one for each picture size."
+                return movies == 1 ? String(format: NSLocalizedString("Saved to %1$@.", comment: ""), String(describing: folder))
+                                   : String(format: NSLocalizedString("Saved %1$@ movies to %2$@, one for each picture size.", comment: ""), String(describing: movies), String(describing: folder))
             }
         }
     }

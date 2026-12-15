@@ -665,29 +665,29 @@ public enum FilesCopy {
     /// `message`: the other end's own words for a reason this build does not know (cleaned here).
     public static func reasonLine(_ reason: String, mac: String, device: String, name: String? = nil,
                                   message: String? = nil) -> String {
-        let file = name.map { "“\($0)”" } ?? "The file"
+        let file = name.map { "“\($0)”" } ?? NSLocalizedString("The file", comment: "")
         switch FileReason(rawValue: reason) {
-        case .off?: return "\(mac) doesn’t take files now."
-        case .notPaired?: return "Files go only between paired devices."
-        case .locked?: return "\(mac) is locked. Unlock it to send files."
-        case .busy?: return "Another transfer with \(mac) is still going. Try again when it’s done."
-        case .tooMany?: return "That’s more than \(FilePolicy.maxFiles) files. Send fewer at a time."
-        case .tooBig?: return "That’s more than \(FilePolicy.maxBytes / 1_000_000_000) GB. Send less at a time."
-        case .noRoom?: return "There isn’t enough room on \(mac) for these files."
-        case .rate?: return "Too many at once. Try again in a moment."
-        case .declined?: return "\(device) declined the files."
-        case .noAnswer?: return "Nobody answered on \(device)."
-        case .stalled?: return "The transfer stopped moving. Send it again."
-        case .damaged?: return "\(file) didn’t arrive whole. Send it again."
-        case .lost?: return "The connection to \(mac) ended. Send it again."
-        case .cantSave?: return "\(mac) couldn’t save \(name.map { "“\($0)”" } ?? "the files")."
-        case .cantRead?: return "Sill couldn’t read \(name.map { "“\($0)”" } ?? "the file") on this \(device)."
-        case .nothingChosen?: return "No files were chosen on \(mac)."
-        case .background?: return "Sending stopped when Sill left the screen. Send it again."
-        case .cancelled?: return "The transfer was stopped."
+        case .off?: return String(format: NSLocalizedString("%1$@ doesn’t take files now.", comment: ""), String(describing: mac))
+        case .notPaired?: return NSLocalizedString("Files go only between paired devices.", comment: "")
+        case .locked?: return String(format: NSLocalizedString("%1$@ is locked. Unlock it to send files.", comment: ""), String(describing: mac))
+        case .busy?: return String(format: NSLocalizedString("Another transfer with %1$@ is still going. Try again when it’s done.", comment: ""), String(describing: mac))
+        case .tooMany?: return String(format: NSLocalizedString("That’s more than %1$@ files. Send fewer at a time.", comment: ""), String(describing: FilePolicy.maxFiles))
+        case .tooBig?: return String(format: NSLocalizedString("That’s more than %1$@ GB. Send less at a time.", comment: ""), String(describing: FilePolicy.maxBytes / 1_000_000_000))
+        case .noRoom?: return String(format: NSLocalizedString("There isn’t enough room on %1$@ for these files.", comment: ""), String(describing: mac))
+        case .rate?: return NSLocalizedString("Too many at once. Try again in a moment.", comment: "")
+        case .declined?: return String(format: NSLocalizedString("%1$@ declined the files.", comment: ""), String(describing: device))
+        case .noAnswer?: return String(format: NSLocalizedString("Nobody answered on %1$@.", comment: ""), String(describing: device))
+        case .stalled?: return NSLocalizedString("The transfer stopped moving. Send it again.", comment: "")
+        case .damaged?: return String(format: NSLocalizedString("%1$@ didn’t arrive whole. Send it again.", comment: ""), String(describing: file))
+        case .lost?: return String(format: NSLocalizedString("The connection to %1$@ ended. Send it again.", comment: ""), String(describing: mac))
+        case .cantSave?: return String(format: NSLocalizedString("%1$@ couldn’t save %2$@.", comment: ""), String(describing: mac), String(describing: name.map { "“\($0)”" } ?? NSLocalizedString("the files", comment: "")))
+        case .cantRead?: return String(format: NSLocalizedString("Sill couldn’t read %1$@ on this %2$@.", comment: ""), String(describing: name.map { "“\($0)”" } ?? NSLocalizedString("the file", comment: "")), String(describing: device))
+        case .nothingChosen?: return String(format: NSLocalizedString("No files were chosen on %1$@.", comment: ""), String(describing: mac))
+        case .background?: return NSLocalizedString("Sending stopped when Sill left the screen. Send it again.", comment: "")
+        case .cancelled?: return NSLocalizedString("The transfer was stopped.", comment: "")
         case nil:
             let own = SafeText.label(message ?? "", limit: 200)
-            return own.isEmpty ? "\(mac) couldn’t take the files." : own
+            return own.isEmpty ? String(format: NSLocalizedString("%1$@ couldn’t take the files.", comment: ""), String(describing: mac)) : own
         }
     }
 

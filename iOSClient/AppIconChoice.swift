@@ -73,10 +73,10 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         var title: String {
             switch self {
             case .sill: return "Sill"
-            case .community: return "Community"
-            case .devices: return "Devices"
-            case .retro: return "Retro"
-            case .playful: return "Playful"
+            case .community: return NSLocalizedString("Community", comment: "")
+            case .devices: return NSLocalizedString("Devices", comment: "")
+            case .retro: return NSLocalizedString("Retro", comment: "")
+            case .playful: return NSLocalizedString("Playful", comment: "")
             }
         }
 
@@ -139,25 +139,25 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     /// Settings' word for it, under its picture.
     var title: String {
         switch self {
-        case .original: return "Original"
-        case .community: return "Lifted"
-        case .community2: return "Mac in Hand"
-        case .windowsill: return "Windowsill"
-        case .ipadDesktop: return "iPad Desktop"
-        case .laptopFold: return "Laptop Fold"
-        case .glassPhone: return "Glass Phone"
-        case .retroBlue: return "Sill Blue"
-        case .retroSunshine: return "Sunshine"
-        case .houseplant: return "Houseplant"
-        case .pointAndTouch: return "Point and Touch"
+        case .original: return NSLocalizedString("Original", comment: "")
+        case .community: return NSLocalizedString("Lifted", comment: "")
+        case .community2: return NSLocalizedString("Mac in Hand", comment: "")
+        case .windowsill: return NSLocalizedString("Windowsill", comment: "")
+        case .ipadDesktop: return NSLocalizedString("iPad Desktop", comment: "")
+        case .laptopFold: return NSLocalizedString("Laptop Fold", comment: "")
+        case .glassPhone: return NSLocalizedString("Glass Phone", comment: "")
+        case .retroBlue: return NSLocalizedString("Sill Blue", comment: "")
+        case .retroSunshine: return NSLocalizedString("Sunshine", comment: "")
+        case .houseplant: return NSLocalizedString("Houseplant", comment: "")
+        case .pointAndTouch: return NSLocalizedString("Point and Touch", comment: "")
         }
     }
 
     /// The credit under its word, "by grub-basket"; nil for Sill's own.
-    var credit: String? { author.map { "by \($0)" } }
+    var credit: String? { author.map { String(format: NSLocalizedString("by %1$@", comment: ""), String(describing: $0)) } }
 
     /// VoiceOver's words for it: "Original icon", "Lifted icon, by grub-basket".
-    var spoken: String { "\(title) icon" + (credit.map { ", \($0)" } ?? "") }
+    var spoken: String { String(format: NSLocalizedString("%1$@ icon", comment: ""), String(describing: title)) + (credit.map { ", \($0)" } ?? "") }
 
     // MARK: Which icon shows, and what a tap asks of iOS
 
@@ -195,20 +195,20 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 
     enum Copy {
         /// The group's title, over the categories.
-        static let title = "App Icon"
+        static let title = NSLocalizedString("App Icon", comment: "")
 
         /// Under the categories: what the choice changes, and the way back, here while a Mac is connected
         /// (Settings is a session's), never "always".
         static func footnote(device: String) -> String {
-            "The icon Sill shows on this \(device)’s Home Screen. You can switch back to \(AppIconChoice.standard.title) here whenever you’re connected to a Mac."
+            String(format: NSLocalizedString("The icon Sill shows on this %1$@’s Home Screen. You can switch back to %2$@ here whenever you’re connected to a Mac.", comment: ""), String(describing: device), String(describing: AppIconChoice.standard.title))
         }
 
         /// A tile's hint for VoiceOver: what choosing it does, or that it shows already.
         static func hint(selected: Bool) -> String {
-            selected ? "Sill’s icon now." : "Changes Sill’s icon on the Home Screen to this one."
+            selected ? NSLocalizedString("Sill’s icon now.", comment: "") : NSLocalizedString("Changes Sill’s icon on the Home Screen to this one.", comment: "")
         }
 
         /// Under the categories, orange, when iOS did not change the icon.
-        static let failed = "Sill’s icon didn’t change. Try again in a moment."
+        static let failed = NSLocalizedString("Sill’s icon didn’t change. Try again in a moment.", comment: "")
     }
 }

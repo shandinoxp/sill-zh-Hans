@@ -205,7 +205,7 @@ struct DevicesPane: View {
                     // Noah, 2026-12-08: "Make it a choice of 5 or 30 like darkening has" (its footnote says a drop's 30).
                     Picker(PrivacyPolicy.Words.waitPicker, selection: $lockWait) {
                         ForEach(HostConfig.LockWait.allCases, id: \.self) { wait in
-                            Text(PrivacyPolicy.Words.seconds(wait.seconds)).tag(wait)
+                            Text(PrivacyPolicy.Words.displaySeconds(wait.seconds)).tag(wait)
                         }
                     }
                     if let warning = privacyLock.warning {

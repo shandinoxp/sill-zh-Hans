@@ -280,7 +280,7 @@ struct ClipboardSection: View {
 
     var body: some View {
         Section {
-            Toggle("Share clipboard with devices", isOn: $shareClipboard)
+            Toggle(NSLocalizedString("Share clipboard with devices", comment: ""), isOn: $shareClipboard)
             // The form draws the second line as the switch's description, under its title.
             Toggle(isOn: $images) {
                 Text(ClipboardPolicy.Copy.macImagesTitle)
@@ -325,21 +325,21 @@ struct FilesSection: View {
 
     var body: some View {
         Section {
-            Toggle("Share files with devices", isOn: $shareFiles)
-            LabeledContent("Save files from devices in") {
+            Toggle(NSLocalizedString("Share files with devices", comment: ""), isOn: $shareFiles)
+            LabeledContent(NSLocalizedString("Save files from devices in", comment: "")) {
                 Text(folderPath == nil ? FilesCopy.defaultPlace : folder.lastPathComponent)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             HStack(spacing: 8) {
-                Button("Show in Finder") {
+                Button(NSLocalizedString("Show in Finder", comment: "")) {
                     try? FileStore(destination: folder).prepare()
                     NSWorkspace.shared.activateFileViewerSelecting([folder])
                 }
-                Button("Other Folder…") { chooseFolder() }
+                Button(NSLocalizedString("Other Folder…", comment: "")) { chooseFolder() }
                 if folderPath != nil {
-                    Button("Use \(FilesCopy.defaultPlace)") { folderPath = nil; refusal = nil }
+                    Button(String(format: NSLocalizedString("Use %1$@", comment: ""), String(describing: FilesCopy.defaultPlace))) { folderPath = nil; refusal = nil }
                 }
             }
             if let refusal { Warning(refusal) }
@@ -347,7 +347,7 @@ struct FilesSection: View {
                 Warning(refused)
             }
         } footer: {
-            Footnote("A paired iPhone or iPad can send files to this Mac. Files from devices are marked as downloaded, so macOS checks them before they open. Never while this Mac is locked.")
+            Footnote(NSLocalizedString("A paired iPhone or iPad can send files to this Mac. Files from devices are marked as downloaded, so macOS checks them before they open. Never while this Mac is locked.", comment: ""))
         }
     }
 
@@ -359,8 +359,8 @@ struct FilesSection: View {
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         panel.resolvesAliases = false
-        panel.prompt = "Choose"
-        panel.message = "Choose where Sill saves files from your iPhone and iPad."
+        panel.prompt = NSLocalizedString("Choose", comment: "")
+        panel.message = NSLocalizedString("Choose where Sill saves files from your iPhone and iPad.", comment: "")
         panel.directoryURL = folder.deletingLastPathComponent()
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
@@ -743,7 +743,7 @@ struct VirtualDesktopSection: View {
                 }
             }
             .disabled(!on)
-            Picker("Resolution", selection: resolution) {
+            Picker(NSLocalizedString("Resolution", comment: ""), selection: resolution) {
                 ForEach(VirtualDesktopSize.choiceIDs, id: \.self) { id in
                     Text(Self.sizeTitle(id)).tag(id)
                 }
@@ -1040,5 +1040,21 @@ struct RemovableVolumesRow: View {
             Text(RemovableVolumesPermission.title)
             Text(RemovableVolumesPermission.explanation)
         }
+    }
+}
+
+extension QualityPreset {
+    var macName: String { NSLocalizedString(name, comment: "Mac streaming quality preset") }
+
+    var macTitle: String { "\(macName) — \(rawValue / 1_000_000) Mbps" }
+
+    static func macTitle(forBitrate bitrate: Int) -> String {
+        if let preset = QualityPreset(rawValue: bitrate) { return preset.macTitle }
+        return String(format: NSLocalizedString("Custom — %1$@ Mbps", comment: ""), mbps(bitrate))
+    }
+
+    static var macFastLinkNote: String {
+        String(format: NSLocalizedString("%1$@ and %2$@ need the USB cable or very fast Wi‑Fi; if the picture lags, step down.", comment: ""),
+               QualityPreset.ultra.macName, QualityPreset.extreme.macName)
     }
 }

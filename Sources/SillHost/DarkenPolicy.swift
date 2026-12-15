@@ -1012,14 +1012,14 @@ package enum DarkenPolicy {
         // Settings › Devices (the section before Lock this Mac when the last device leaves)
         package static let toggle = NSLocalizedString("Darken this Mac’s screen", comment: "")
         /// The rows under it, shown while it is on.
-        package static let awayToggle = "Only while a device is away from home"
-        package static let keysToggle = "A key or click on this Mac locks it"
-        package static let pointerToggle = "Hide the pointer too"
-        package static let waitPicker = "Stay dark after the last device leaves"
+        package static let awayToggle = NSLocalizedString("Only while a device is away from home", comment: "")
+        package static let keysToggle = NSLocalizedString("A key or click on this Mac locks it", comment: "")
+        package static let pointerToggle = NSLocalizedString("Hide the pointer too", comment: "")
+        package static let waitPicker = NSLocalizedString("Stay dark after the last device leaves", comment: "")
         /// Run 9 (known defect 1): under the wait, while it is 5 seconds.
-        package static let dropsToggle = "Stay dark 30 seconds if a connection drops"
+        package static let dropsToggle = NSLocalizedString("Stay dark 30 seconds if a connection drops", comment: "")
         /// Run 9 (known defect 12).
-        package static let voiceOverToggle = "Starting VoiceOver on this Mac locks it"
+        package static let voiceOverToggle = NSLocalizedString("Starting VoiceOver on this Mac locks it", comment: "")
         /// The picker's choices: "5 seconds", "30 seconds".
         package static func waitChoice(_ wait: HostConfig.DarkenWait) -> String { PrivacyPolicy.Words.displaySeconds(wait.seconds) }
         package static let footnoteOff = NSLocalizedString("For a Mac you use from afar: its displays stay black while you use it, so people near it see nothing.", comment: "")
@@ -1028,11 +1028,11 @@ package enum DarkenPolicy {
         package static func footnoteOn(onlyAway: Bool, keysLock: Bool, wait: Double = HostConfig.standard.darkenWait.seconds,
                                        lock: Bool = false, drops: Bool = false) -> String {
             (onlyAway
-                ? "This Mac’s displays turn black while an iPhone or iPad uses it from away from home (through a VPN or over the internet), so people near it see nothing."
-                : "This Mac’s displays turn black while an iPhone or iPad is connected, so people near it see nothing.")
-                + " They come back \(PrivacyPolicy.Words.seconds(wait)) after the last one leaves"
-                + (drops && wait < DarkenPolicy.lockGrace ? " (\(PrivacyPolicy.Words.seconds(DarkenPolicy.lockGrace)) if its connection drops), " : ", ")
-                + (lock ? "or, when this Mac locks then, once its lock screen shows." : "or at once with a key or click on this Mac.")
+                ? NSLocalizedString("This Mac’s displays turn black while an iPhone or iPad uses it from away from home (through a VPN or over the internet), so people near it see nothing.", comment: "")
+                : NSLocalizedString("This Mac’s displays turn black while an iPhone or iPad is connected, so people near it see nothing.", comment: ""))
+                + String(format: NSLocalizedString(" They come back %1$@ after the last one leaves", comment: ""), PrivacyPolicy.Words.displaySeconds(wait))
+                + (drops && wait < DarkenPolicy.lockGrace ? String(format: NSLocalizedString(" (%1$@ if its connection drops), ", comment: ""), PrivacyPolicy.Words.displaySeconds(DarkenPolicy.lockGrace)) : NSLocalizedString(", ", comment: ""))
+                + (lock ? NSLocalizedString("or, when this Mac locks then, once its lock screen shows.", comment: "") : NSLocalizedString("or at once with a key or click on this Mac.", comment: ""))
                 + (keysLock
                     ? NSLocalizedString(" While a device is connected, a key or click on this Mac locks it; unlock it here with your password or Touch ID and its displays stay lit until every device has left.", comment: "")
                     : NSLocalizedString(" While a device is connected, keys and clicks on this Mac still reach its apps, unseen. To use it here, press Control-Command-Q, then unlock it.", comment: ""))
@@ -1208,23 +1208,23 @@ extension DarkenPolicy {
         package static func offered(_ access: Access) -> Bool { access != .unavailable }
 
         // Settings › Devices, with Darken this Mac's screen's switches
-        package static let toggle = "Silence this Mac’s speakers too"
+        package static let toggle = NSLocalizedString("Silence this Mac’s speakers too", comment: "")
         /// Under it while it is on and Sill may not silence them (denied, or not yet asked), else nil.
         package static func warning(_ access: Access) -> String? {
             switch access {
             case .denied, .notAsked:
-                return "Sill needs System Audio Recording to silence this Mac’s speakers. Allow it in Settings › Permissions."
+                return NSLocalizedString("Sill needs System Audio Recording to silence this Mac’s speakers. Allow it in Settings › Permissions.", comment: "")
             case .allowed, .unknown, .unavailable:
                 return nil
             }
         }
 
         // Settings › Permissions, the row in the form of Screen Recording's and Accessibility's
-        package static let rowTitle = "System Audio Recording"
-        package static let rowExplanation = "Lets Sill silence this Mac’s speakers while its screen is dark, when Silence this Mac’s speakers too is on. Nothing is recorded or saved."
+        package static let rowTitle = NSLocalizedString("System Audio Recording", comment: "")
+        package static let rowExplanation = NSLocalizedString("Lets Sill silence this Mac’s speakers while its screen is dark, when Silence this Mac’s speakers too is on. Nothing is recorded or saved.", comment: "")
         /// The row's status: "Allowed" with a check, else its button.
         package static func rowAllowed(_ access: Access) -> Bool { access == .allowed }
-        package static func rowButton(_ access: Access) -> String { access == .notAsked ? "Allow…" : "Open System Settings…" }
+        package static func rowButton(_ access: Access) -> String { access == .notAsked ? NSLocalizedString("Allow…", comment: "") : NSLocalizedString("Open System Settings…", comment: "") }
 
         // Sill.log
         package static let silencing = "Privacy: this Mac’s speakers are silent while its screen is dark."

@@ -1260,8 +1260,8 @@ struct HostSettingsPanel: View {
         // segment chosen.
         if TouchMode.offered(isiOSAppOnMac: Self.onAMac) {
             Rows {
-                AdaptiveRow(title: "Touch Mode", since: nil) {
-                    Picker("Touch Mode", selection: Binding(get: { TouchMode.stored(touchModeRaw) },
+                AdaptiveRow(title: NSLocalizedString("Touch Mode", comment: ""), since: nil) {
+                    Picker(NSLocalizedString("Touch Mode", comment: ""), selection: Binding(get: { TouchMode.stored(touchModeRaw) },
                                                             set: { touchModeRaw = $0.rawValue })) {
                         ForEach(TouchMode.allCases, id: \.self) { mode in
                             Text(mode.title).tag(mode)

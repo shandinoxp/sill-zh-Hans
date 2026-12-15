@@ -15,7 +15,7 @@ struct FileChip: View {
     /// The kept file Quick Look shows (Show).
     @State private var preview: URL?
 
-    private var mac: String { client.macName.isEmpty ? "the Mac" : client.macName }
+    private var mac: String { client.macName.isEmpty ? NSLocalizedString("the Mac", comment: "") : client.macName }
 
     /// Whether the chip shows: a transfer, its end, or a file shared into Sill, asked about while the session
     /// takes files and said why not while it cannot (an older Sill, its switch off, not paired). A locked Mac's
@@ -311,7 +311,7 @@ struct FileChip: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Don’t send \(DeviceFilesCopy.what(shared.names))")
+            .accessibilityLabel(String(format: NSLocalizedString("Don’t send %1$@", comment: ""), String(describing: DeviceFilesCopy.what(shared.names))))
         }
         .padding(.leading, 14)
         .padding(.trailing, 6)

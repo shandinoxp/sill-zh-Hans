@@ -495,8 +495,8 @@ struct HostSettingsPanel: View {
     private static func reportScreenshotTitle(_ title: String) {
         guard let probe = UserDefaults.standard.string(forKey: "SillScreenshotProbe"),
               UUID(uuidString: probe) != nil else { return }
-        let marker = FileManager.default.temporaryDirectory.appendingPathComponent("sill-screenshot-\(probe).txt")
-        try? title.write(to: marker, atomically: true, encoding: .utf8)
+        let line = "sill-screenshot-\(probe):\(title)\n"
+        FileHandle.standardOutput.write(Data(line.utf8))
     }
     #endif
 

@@ -31,17 +31,16 @@ def capture(device, bundle, app, out, family):
         simctl("bootstatus", udid, "-b", timeout=540)
         simctl("install", udid, app, timeout=300)
         layout = "700x900" if family == "iPad" else "390x650"
-        container = Path(simctl("get_app_container", udid, bundle, "data",
-                                timeout=90, capture=True).stdout.strip())
         captures = []
         for language, locale, title in (("en", "en_US", "Done"), ("zh-Hans", "zh_CN", "完成")):
             probe = uuid.uuid4()
-            marker = container / "tmp" / f"sill-screenshot-{probe}.txt"
-            simctl("launch", "--terminate-running-process", udid, bundle,
+            log = out.resolve() / f"{family}-{language}-launch.log"
+            log.unlink(missing_ok=True)
+            simctl("launch", "--terminate-running-process", f"--stdout={log}", udid, bundle,
                    "-AppleLanguages", f"({language})", "-AppleLocale", locale,
                    "-SillLayout", layout, "-SillSettings", "1", "-SillScreenshotProbe", probe,
                    timeout=240)
-            wait_for_settings(marker, title)
+            wait_for_settings(log, probe, title)
             time.sleep(2)
             target = out / f"{family}-{language}.png"
             simctl("io", udid, "screenshot", "--type=png", target, timeout=90)
@@ -61,17 +60,20 @@ def capture(device, bundle, app, out, family):
             print(f"Simulator cleanup: {error}", file=sys.stderr, flush=True)
 
 
-def wait_for_settings(marker, expected):
+def wait_for_settings(log, probe, expected):
     deadline = time.monotonic() + 90
-    while not marker.is_file():
-        if time.monotonic() >= deadline:
-            raise RuntimeError(f"Settings did not appear with the {expected!r} button")
+    prefix = f"sill-screenshot-{probe}:"
+    while time.monotonic() < deadline:
+        if log.is_file():
+            for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.startswith(prefix):
+                    actual = line.removeprefix(prefix)
+                    if actual != expected:
+                        raise RuntimeError(f"Settings displayed {actual!r}, expected {expected!r}")
+                    print(f"Verified that the Settings pane displayed {actual!r}", flush=True)
+                    return
         time.sleep(0.5)
-    actual = marker.read_text(encoding="utf-8")
-    marker.unlink()
-    if actual != expected:
-        raise RuntimeError(f"Settings displayed {actual!r}, expected {expected!r}")
-    print(f"Verified that the Settings pane displayed {actual!r}", flush=True)
+    raise RuntimeError(f"Settings did not appear with the {expected!r} button")
 
 
 def main():
@@ -92,7 +94,9 @@ def main():
     def priority(device):
         runtime = device["runtime"].rsplit(".", 1)[-1]
         version = tuple(-int(part) for part in re.findall(r"\d+", runtime))
-        return device["state"] != "Booted", "Duo" in device["name"], version
+        # Both iPhone 18 models reached the running app on 27.0 in previous CI runs.
+        compatible = args.family != "iPhone" or runtime == "iOS-27-0"
+        return device["state"] != "Booted", not compatible, "Duo" in device["name"], version
 
     devices.sort(key=priority)
     for device in devices[:2]:

@@ -33,7 +33,10 @@ jobs:
           SILL_SIGN_IDENTITY=- SILL_UNIVERSAL=1 Scripts/make-app.sh
           codesign --verify --strict .build/Sill.app
           codesign --display --verbose=4 .build/Sill.app 2>&1 | grep -Fx Signature=adhoc
-          xcrun lipo -verify_arch arm64 x86_64 .build/Sill.app/Contents/MacOS/Sill
+          archs="$(xcrun lipo -archs .build/Sill.app/Contents/MacOS/Sill)"
+          for arch in arm64 x86_64; do
+            [[ " $archs " == *" $arch "* ]]
+          done
           for locale in en zh-Hans; do
             test -f ".build/Sill.app/Contents/Resources/$locale.lproj/Localizable.strings"
             test -f ".build/Sill.app/Contents/Resources/$locale.lproj/InfoPlist.strings"
@@ -129,7 +132,7 @@ jobs:
           if-no-files-found: error
   simulator:
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
@@ -153,7 +156,7 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/SillSimulator" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
           xcrun simctl list devices available
       - name: Capture English and Simplified Chinese settings
-        timeout-minutes: 28
+        timeout-minutes: 55
         run: |
           swiftc Scripts/verify-localization-screenshot.swift -o "$RUNNER_TEMP/verify-screenshot"
           python3 Scripts/localization-simulator-smoke.py \

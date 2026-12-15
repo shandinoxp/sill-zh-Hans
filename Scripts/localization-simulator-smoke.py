@@ -5,12 +5,15 @@ import argparse
 import json
 from pathlib import Path
 import plistlib
+import re
 import subprocess
 import sys
 import time
 
 
 def simctl(*args, timeout=45, capture=False, check=True):
+    if not capture:
+        print(f"simctl {args[0]} (up to {timeout} s)", flush=True)
     return subprocess.run(
         ["xcrun", "simctl", *map(str, args)],
         timeout=timeout, check=check, text=True, capture_output=capture,
@@ -22,19 +25,19 @@ def capture(device, bundle, app, out, family, verify):
     print(f'{family}: {device["name"]} ({device["runtime"]}), {device["state"]}', flush=True)
     started = device["state"] != "Booted"
     try:
-        if started:
-            simctl("boot", udid, timeout=90)
+        # A cold hosted simulator can spend several minutes starting system services after
+        # data migration. Let installation and launch finish before trying another device.
         simctl("bootstatus", udid, "-b", timeout=540)
-        simctl("install", udid, app, timeout=120)
+        simctl("install", udid, app, timeout=300)
         layout = "700x900" if family == "iPad" else "390x650"
         for language, locale in (("en", "en_US"), ("zh-Hans", "zh_CN")):
             simctl("launch", "--terminate-running-process", udid, bundle,
                    "-AppleLanguages", f"({language})", "-AppleLocale", locale,
-                   "-SillLayout", layout, "-SillSettings", "1")
+                   "-SillLayout", layout, "-SillSettings", "1", timeout=240)
             target = out / f"{family}-{language}.png"
             for delay in (4, 6, 10):
                 time.sleep(delay)
-                simctl("io", udid, "screenshot", "--type=png", target)
+                simctl("io", udid, "screenshot", "--type=png", target, timeout=90)
                 result = subprocess.run(
                     [verify, language, target], timeout=30, check=False,
                 )
@@ -68,7 +71,12 @@ def main():
         for runtime, entries in runtimes["devices"].items() for device in entries
         if device["isAvailable"] and device["name"].startswith(args.family)
     ]
-    devices.sort(key=lambda device: (device["state"] != "Booted", "Duo" in device["name"]))
+    def priority(device):
+        runtime = device["runtime"].rsplit(".", 1)[-1]
+        version = tuple(-int(part) for part in re.findall(r"\d+", runtime))
+        return device["state"] != "Booted", "Duo" in device["name"], version
+
+    devices.sort(key=priority)
     for device in devices[:2]:
         try:
             capture(device, bundle, args.app, args.out, args.family, args.verify)

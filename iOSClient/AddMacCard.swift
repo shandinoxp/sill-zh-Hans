@@ -212,7 +212,7 @@ struct AddMacCard: View {
 
     @ViewBuilder private var pathToggle: some View {
         if CodeScanner.isSupported || scannerMode != .live {
-            Button(typed ? "Scan Code Instead" : NSLocalizedString("Enter Code Instead", comment: "")) {
+            Button(typed ? NSLocalizedString("Scan Code Instead", comment: "") : NSLocalizedString("Enter Code Instead", comment: "")) {
                 client.pairing = .idle
                 focus = nil
                 typed.toggle()

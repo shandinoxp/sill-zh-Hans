@@ -250,7 +250,7 @@ enum StatusText {
         let recording = s.devices.filter(\.recording)
         switch recording.count {
         case 0: return nil
-        case 1: return String(format: NSLocalizedString("%1$@ is recording the stream.", comment: ""), String(describing: recording[0].name.map(shortName) ?? "A device"))
+        case 1: return String(format: NSLocalizedString("%1$@ is recording the stream.", comment: ""), String(describing: recording[0].name.map(shortName) ?? NSLocalizedString("A device", comment: "")))
         default: return String(format: NSLocalizedString("%1$@ devices are recording the stream.", comment: ""), String(describing: recording.count))
         }
     }
@@ -289,17 +289,17 @@ enum StatusText {
         // changing, unless the count's own digits tip it: the open menu resizes the card on every
         // change, and "nothing changing" with the route word made it jump a line each time a
         // window stopped or started changing.
-        let rate = s.encodedFPS > 0 ? "\(min(s.encodedFPS, stream.fps)) of \(stream.fps) fps" : "\(stream.fps) fps, still"
+        let rate = s.encodedFPS > 0 ? String(format: NSLocalizedString("%1$@ of %2$@ fps", comment: ""), String(describing: min(s.encodedFPS, stream.fps)), String(describing: stream.fps)) : String(format: NSLocalizedString("%1$@ fps, still", comment: ""), String(describing: stream.fps))
         var detail = "\(stream.width)×\(stream.height) · \(rate) · \(stream.mbps) Mbps"
         if s.devices.count == 1, let route = routeWord(s.devices[0]) { detail += " · \(route)" }
         if stream.onVirtualDisplay {
-            detail += " · virtual display"
+            detail += NSLocalizedString(" · virtual display", comment: "")
         } else if s.virtualDisplayOn, stream.kind == .window {
-            detail += " · real window (virtual display: \(s.lastStageFailure ?? s.virtualDisplayProblem ?? "unavailable"))"
+            detail += String(format: NSLocalizedString(" · real window (virtual display: %1$@)", comment: ""), String(describing: s.lastStageFailure ?? s.virtualDisplayProblem ?? NSLocalizedString("unavailable", comment: "")))
         }
-        if stream.softwareEncoder { detail += " · software encoder" }
+        if stream.softwareEncoder { detail += NSLocalizedString(" · software encoder", comment: "") }
         // The Mac's sound goes out too, while a device gets it (docs/audio-plan.md, Q9).
-        if s.audio?.devices ?? 0 > 0 { detail += " · sound" }
+        if s.audio?.devices ?? 0 > 0 { detail += NSLocalizedString(" · sound", comment: "") }
         return StatusPresentation.Row(id: "source", symbol: symbol, title: title, detail: detail)
     }
 
@@ -324,8 +324,8 @@ enum StatusText {
     /// works). Made before any device said its size: "1920 × 1080 (no device’s size known), …". Nil while there is none.
     static func sillDisplayLine(_ d: HostStatusSnapshot.SillDisplay?, showing: Bool) -> String? {
         guard let d else { return nil }
-        let size = "\(d.widthPt) × \(d.heightPt)" + (d.device.map { " for \($0)" } ?? " (no device’s size known)")
-        return size + (showing ? ", streaming now" : ", kept until a screen works")
+        let size = "\(d.widthPt) × \(d.heightPt)" + (d.device.map { String(format: NSLocalizedString(" for %1$@", comment: ""), String(describing: $0)) } ?? NSLocalizedString(" (no device’s size known)", comment: ""))
+        return size + (showing ? NSLocalizedString(", streaming now", comment: "") : NSLocalizedString(", kept until a screen works", comment: ""))
     }
 
     /// "iPad (iPad14,1)" over "118 fps · frame age 9 ms · RTT 7 ms · Wi-Fi" (from away: "… · through
@@ -345,7 +345,7 @@ enum StatusText {
         if let link = d.link {
             parts.append(linkWords(link, fps: d.fps, rttMs: d.rttMs))
         } else if let fps = d.fps, let age = d.frameAgeMs, let rtt = d.rttMs {
-            parts.append("\(fps) fps · frame age \(ms(age)) · RTT \(ms(rtt))")
+            parts.append(String(format: NSLocalizedString("%1$@ fps · frame age %2$@ · RTT %3$@", comment: ""), String(describing: fps), String(describing: ms(age)), String(describing: ms(rtt))))
         }
         if let route = routeWord(d) { parts.append(route) }
         return StatusPresentation.Row(id: String(describing: d.id), symbol: symbol, title: name,
@@ -362,8 +362,8 @@ enum StatusText {
         case .behind:
             let name = QualityPreset(rawValue: link.bitrate)?.macName ?? QualityPreset.name(forBitrate: link.bitrate)
             let quality = name.replacingOccurrences(of: " ", with: "\u{00A0}")
-            var words = (fps.map { "\($0) fps, " } ?? "") + "the link can’t carry \(quality)"
-            if let rtt = rttMs { words += " · RTT \(ms(rtt))" }
+            var words = (fps.map { String(format: NSLocalizedString("%1$@ fps, ", comment: ""), String(describing: $0)) } ?? "") + String(format: NSLocalizedString("the link can’t carry %1$@", comment: ""), String(describing: quality))
+            if let rtt = rttMs { words += String(format: NSLocalizedString(" · RTT %1$@", comment: ""), String(describing: ms(rtt))) }
             return fps == nil ? words.prefix(1).uppercased() + words.dropFirst() : words
         }
     }
@@ -399,7 +399,7 @@ enum StatusText {
     /// screens" off; why it cannot be made; "On iPad mini: 1218 × 800, 60 Hz" while a device shows it; else how to reach it.
     private static func virtualDesktopNote(_ s: HostStatusSnapshot, on: Bool) -> String {
         let d = s.sillDisplay.flatMap { $0.virtualDesktop ? $0 : nil }
-        return VirtualDesktopWords.menuSubtitle(on: on, note: s.virtualDesktop.note, shownOn: s.virtualDesktop.shown ? (d?.device ?? "a device") : nil,
+        return VirtualDesktopWords.menuSubtitle(on: on, note: s.virtualDesktop.note, shownOn: s.virtualDesktop.shown ? (d?.device ?? NSLocalizedString("a device", comment: "")) : nil,
                                                 size: d.map { ($0.widthPt, $0.heightPt) }, hz: d?.hz)
     }
 

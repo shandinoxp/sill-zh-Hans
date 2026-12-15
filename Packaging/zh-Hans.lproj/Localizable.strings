@@ -2,6 +2,7 @@
 " (%1$@ if its connection drops, so one that comes back by then doesn’t lock it)" = "（连接意外中断时等待 %1$@，这段时间内重连则保持解锁）";
 " (Retina)" = "（视网膜）";
 " (a connection that drops and comes back within that time doesn’t lock it)" = "（若连接中断后在等待期间恢复，则保持解锁）";
+" (no device’s size known)" = "（设备尺寸未知）";
 " A nightly build installs only when you click Update Now." = "每日构建版本仅在点按“立即更新”后安装。";
 " A paired device can unlock it again with your password." = "已配对的设备可使用你的密码重新解锁此 Mac。";
 " GitHub sees this Mac’s IP address and which version of Sill it has; nothing else is sent." = "GitHub 只会收到此 Mac 的 IP 地址和 Sill 的版本号。";
@@ -14,7 +15,13 @@
 " While a device is connected, keys and clicks on this Mac still reach its apps, unseen. To use it here, press Control-Command-Q, then unlock it." = "设备连接期间，此 Mac 上的按键或点按仍会传给应用，但画面不可见。如需在本机使用，请按 Control-Command-Q，然后解锁。";
 " and " = "和";
 " at %1$@ Hz" = "，%1$@ Hz";
+" for %1$@" = "，用于 %1$@";
+" · RTT %1$@" = " · 往返延迟 %1$@";
 " · last connected %1$@" = " · 上次连接：%1$@";
+" · real window (virtual display: %1$@)" = " · 原窗口（虚拟显示器：%1$@）";
+" · software encoder" = " · 软件编码";
+" · sound" = " · 音频";
+" · virtual display" = " · 虚拟显示器";
 "%1$@ %2$@ asked to pair." = "%1$@（%2$@）请求配对。";
 "%1$@ Connected" = "%1$@已连接";
 "%1$@ Devices" = "%1$@ 台设备";
@@ -27,12 +34,16 @@
 "%1$@ can no longer connect." = "%1$@无法再连接。";
 "%1$@ can no longer connect. To use it again, pair it again." = "%1$@无法再连接。若要再次使用，请重新配对。";
 "%1$@ devices are recording the stream." = "有 %1$@ 台设备正在录制画面。";
+"%1$@ fps · frame age %2$@ · RTT %3$@" = "%1$@ fps · 帧延迟 %2$@ · 往返延迟 %3$@";
+"%1$@ fps, " = "%1$@ fps，";
+"%1$@ fps, still" = "%1$@ fps，画面静止";
 "%1$@ is available." = "%1$@ 已发布。";
 "%1$@ is paired with this Mac." = "%1$@已与此 Mac 配对。";
 "%1$@ is ready." = "%1$@已就绪。";
 "%1$@ is recording the stream." = "%1$@ 正在录制画面。";
 "%1$@ is still paired: Sill couldn’t update the keychain (%2$@). Try again." = "Sill 无法更新钥匙串（%2$@），因此%1$@仍保持配对。请重试。";
 "%1$@ of %2$@ MB" = "已下载 %1$@ MB，共 %2$@ MB";
+"%1$@ of %2$@ fps" = "%1$@ / %2$@ fps";
 "%1$@ second" = "%1$@ 秒";
 "%1$@ seconds" = "%1$@ 秒";
 "%1$@ shows it at full size, %2$@ Hz." = "%1$@将以原始尺寸、%2$@ Hz 显示。";
@@ -43,6 +54,8 @@
 ", Retina" = "，视网膜";
 ", and its display goes to sleep." = "，同时让显示器进入睡眠。";
 ", for %1$@" = "，供%1$@使用";
+", kept until a screen works" = "，保留至有可用的屏幕";
+", streaming now" = "，正在串流";
 ", until no device has shown it for %1$@" = "，所有设备离开 %1$@后移除";
 ", until no device has shown it for 30 seconds" = "，连续 30 秒无设备显示后移除";
 "2 MB away from home" = "2 MB（远程连接）";
@@ -52,6 +65,7 @@
 "A code is showing." = "正在显示配对码。";
 "A desktop for your devices, after your screens" = "设备专用桌面，排在你的屏幕之后";
 "A desktop of its own for your devices, after %1$@’s screens. Turning it on shows it." = "设备专用桌面，排在%1$@的屏幕之后。开启后即可显示。";
+"A device" = "一台设备";
 "A key or click on this Mac locks it" = "在此 Mac 上按键或点按时锁定";
 "A new size or rate applies the next time the Virtual Desktop is made. Larger sizes and 120 Hz may not keep their full frame rate on every Mac: Sill drops frames rather than letting the picture fall behind. 120 Hz needs a ProMotion iPhone or iPad." = "新的尺寸和刷新率会在下次创建虚拟桌面时生效。画面尺寸过大或刷新率为 120 Hz 时，部分 Mac 可能无法持续保持完整帧率。Sill 会丢弃部分帧以减少画面延迟。120 Hz 需要支持 ProMotion 的 iPhone 或 iPad。";
 "A paired device can see and control this Mac on your network, nearby, and from afar while Remote Access is on. If one is lost, remove it here." = "已配对的设备可在当前网络或附近查看和控制此 Mac。开启远程访问后，也可以从外部连接。如果设备遗失，请在这里移除。";
@@ -504,6 +518,7 @@
 "Your router sits behind another router. Forward the port on both, or use a VPN." = "此路由器还连接到另一台上级路由器。请在两台路由器上都转发端口，或改用 VPN。";
 "You’re all set. Open Sill on your iPhone or iPad." = "设置完成。请在 iPhone 或 iPad 上打开 Sill。";
 "a Device" = "一台设备";
+"a device" = "一台设备";
 "it was still unlocked %1$@ after Sill asked" = "Sill 发出锁定请求后 %1$@，此 Mac 仍未锁定";
 "just now" = "刚刚";
 "macOS asks before Sill reads the clipboard, so what you copy here stays on this Mac." = "macOS 会在 Sill 读取剪贴板前询问，因此在此处拷贝的内容只保留在此 Mac 上。";
@@ -521,5 +536,7 @@
 "text" = "文本";
 "text or image" = "文本或图像";
 "the internet" = "互联网";
+"the link can’t carry %1$@" = "当前连接无法传输%1$@画质";
 "the update" = "更新";
 "this version of macOS doesn’t let Sill lock it" = "此 macOS 版本不允许 Sill 锁定此 Mac";
+"unavailable" = "不可用";

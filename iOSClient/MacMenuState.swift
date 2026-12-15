@@ -129,9 +129,9 @@ struct MacMenuState: Equatable {
         var note: String?
     }
 
-    static let changedNote = "The menus changed. Open the menu again."
-    static let notConnected = "Not connected."
-    static let noItems = "No items"
+    static let changedNote = NSLocalizedString("The menus changed. Open the menu again.", comment: "")
+    static let notConnected = NSLocalizedString("Not connected.", comment: "")
+    static let noItems = NSLocalizedString("No items", comment: "")
     static func noAnswer(mac: String) -> String { "\(mac.isEmpty ? "The Mac" : mac) didn’t answer. Open the menu again." }
     static func moreOnTheMac(_ count: Int) -> String { "\(count) more on the Mac" }
     static let maxMenus = 32

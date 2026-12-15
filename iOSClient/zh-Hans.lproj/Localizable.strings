@@ -5,6 +5,7 @@
 " Files %1$@ sends you are saved without asking." = "%1$@ 发来的文件会直接保存。";
 " Four-finger swipes and a Magic Keyboard trackpad’s gestures stay with iPadOS." = "四指轻扫和妙控键盘触控板手势仍由 iPadOS 处理。";
 " In Trackpad mode, a pinch doesn’t zoom the picture." = "在“触控板”模式下，捏合手势不会缩放画面。";
+" It needs version %1$@ or later." = "需要 %1$@ 或更新版本。";
 " Low Power Mode holds this %1$@ to %2$@ fps." = "低电量模式将此 %1$@ 限制在每秒 %2$@ 帧。";
 " Mute silences it on this %1$@ alone; %2$@ keeps sending and playing it." = "静音仅对这台 %1$@ 生效，%2$@仍会传输和播放声音。";
 " Photos and videos from %1$@ go to your Photos library." = "来自 %1$@ 的照片和视频会保存到“照片”图库。";
@@ -67,6 +68,8 @@
 "%1$@ %2$@" = "%1$@ %2$@";
 "%1$@ and %2$@ need the USB cable or very fast Wi‑Fi; if the picture lags, step down." = "%1$@和%2$@画质需要使用 USB 线缆或高速 Wi-Fi。如果画面卡顿，请调低画质。";
 "%1$@ answered with another key, so this %2$@ didn’t reconnect. Tap it to connect." = "%1$@使用另一个密钥响应，因此此 %2$@ 未重新连接。请轻点它以连接。";
+"%1$@ closed the connection. Sill will reconnect when it can." = "%1$@ 已关闭连接。Sill 会在可用时重新连接。";
+"%1$@ closed the connection. Tap it to try again." = "%1$@ 已关闭连接。轻点它以重试。";
 "%1$@ couldn’t save %2$@." = "%1$@ 无法保存%2$@。";
 "%1$@ couldn’t take the files." = "%1$@ 无法接收文件。";
 "%1$@ declined the files." = "%1$@ 拒绝了这些文件。";
@@ -76,6 +79,8 @@
 "%1$@ didn’t arrive whole. Send it again." = "未完整收到 %1$@，请重新发送。";
 "%1$@ didn’t show a code by itself. On the Mac, choose Pair iPhone or iPad… in the Sill menu." = "%1$@未自动显示配对码。请在 Mac 的 Sill 菜单中选取“配对 iPhone 或 iPad…”。";
 "%1$@ didn’t show a code. On the Mac, choose Pair iPhone or iPad… in the Sill menu, then tap %2$@ again." = "%1$@未显示配对码。请在 Mac 的 Sill 菜单中选取“配对 iPhone 或 iPad…”，然后再次轻点%2$@。";
+"%1$@ disconnected. It will reconnect when the Mac is back." = "%1$@ 已断开连接。Mac 恢复可用后会重新连接。";
+"%1$@ disconnected. Sill will reconnect when it can reach it." = "%1$@ 已断开连接。Sill 会在可以访问它时重新连接。";
 "%1$@ doesn’t share files now." = "%1$@ 目前未共享文件。";
 "%1$@ doesn’t take files now." = "%1$@ 目前无法接收文件。";
 "%1$@ doesn’t take files now. Turn on Share files with devices in Sill’s Settings on %2$@." = "%1$@ 目前无法接收文件。请在 %2$@ 上的 Sill 设置中开启“与设备共享文件”。";
@@ -84,6 +89,7 @@
 "%1$@ has a new key since this %2$@ paired. Tap it to pair again." = "此 %2$@ 配对之后，%1$@的密钥已更改。请轻点它以重新配对。";
 "%1$@ icon" = "“%1$@”图标";
 "%1$@ is a folder. Sill sends files, not folders." = "%1$@ 是文件夹。Sill 仅支持发送文件。";
+"%1$@ is already serving 8 devices." = "%1$@ 已连接 8 台设备。";
 "%1$@ is locked. Unlock it to send files." = "%1$@ 已锁定。请解锁后再发送文件。";
 "%1$@ is on: hold %2$@ a second to keep it on." = "“%1$@”已开启：按住 %2$@ 一秒即可锁定。";
 "%1$@ is on: swipe %2$@ for the arrow keys." = "%1$@已开启。轻扫%2$@可显示方向键。";
@@ -96,12 +102,16 @@
 "%1$@ locked, so the transfer stopped." = "%1$@ 已锁定，传输停止。";
 "%1$@ megabits per second" = "每秒 %1$@ 兆比特";
 "%1$@ now asks devices to pair. Tap it to pair this %2$@." = "%1$@现在要求设备配对。请轻点它以配对此 %2$@。";
+"%1$@ quit Sill. This %2$@ reconnects when it’s back." = "%1$@ 退出了 Sill。Sill 重新打开后，此 %2$@ 会重新连接。";
 "%1$@ removed this %2$@. Tap it to pair again." = "%1$@已移除此 %2$@。请轻点它以重新配对。";
+"%1$@ removed this %2$@. To use it again, pair it again." = "%1$@ 已移除此 %2$@。如需继续使用，请重新配对。";
 "%1$@ runs an older Sill. Update Sill on the Mac to connect." = "%1$@运行的是旧版 Sill。请在 Mac 上更新 Sill 后连接。";
 "%1$@ second" = "%1$@ 秒";
 "%1$@ seconds" = "%1$@ 秒";
+"%1$@ stopped accepting connections from the internet. Connect through your VPN." = "%1$@ 已停止接受互联网连接。请通过你的 VPN 连接。";
 "%1$@ stopped pairing after too many wrong codes. On the Mac, choose Pair iPhone or iPad… in the Sill menu, then tap %2$@ again." = "由于配对码错误次数过多，%1$@已停止配对。请在 Mac 的 Sill 菜单中选取“配对 iPhone 或 iPad…”，然后再次轻点%2$@。";
 "%1$@ stopped the transfer." = "%1$@ 已停止传输。";
+"%1$@ turned off Remote Access." = "%1$@ 已关闭远程访问。";
 "%1$@ wants to send you %2$@ (%3$@)." = "%1$@ 想向你发送 %2$@（%3$@）。";
 "%1$@ wants to send you %2$@." = "%1$@ 想向你发送 %2$@。";
 "%1$@ window" = "%1$@窗口";
@@ -247,6 +257,7 @@
 "Efficient" = "省流";
 "Ends the tour. Take the Tour in Settings shows it again." = "结束导览。在设置中选择“查看导览”可再次查看。";
 "Enter Code Instead" = "改用配对码";
+"Enter the Code from %1$@" = "输入 %1$@ 上的配对码";
 "Extreme" = "极致";
 "Files and photos you send go to %1$@ on %2$@, or to the folder chosen in Sill’s Settings there. They go as they are: photos and videos as originals." = "文件和照片会保存在 %2$@ 的“%1$@”或该 Mac 上 Sill 设置中所选的文件夹。照片和视频会以原件发送。";
 "Files from %1$@ are in the Files app, in On My %2$@ › Sill." = "来自 %1$@ 的文件存放在“文件”App 的“我的 %2$@ › Sill”中。";
@@ -324,9 +335,11 @@
 "New Group…" = "新建分组…";
 "Next" = "下一步";
 "No files were chosen on %1$@." = "未在 %1$@ 上选取文件。";
+"No items" = "没有项目";
 "Nobody answered on %1$@." = "%1$@ 上没有响应。";
 "None" = "无";
 "Not available on this version of macOS: %1$@" = "当前 macOS 版本无法使用：%1$@";
+"Not connected." = "未连接。";
 "Not on a test host." = "测试主机不支持此功能。";
 "Not paired" = "未配对";
 "Not streaming" = "未串流";
@@ -423,6 +436,8 @@
 "Saved to %1$@." = "已保存到“%1$@”。";
 "Saved to Photos." = "已存入“照片”。";
 "Saves what %1$@ shows as a movie in Files › On My %2$@ › Sill › Sill Recordings, " = "将 %1$@ 的画面存为视频，位置为“文件 › 我的 %2$@ › Sill › Sill Recordings”。";
+"Scan Code Instead" = "改用扫描配对码";
+"Scan the Code on %1$@" = "扫描 %1$@ 上的配对码";
 "Search Nearby" = "搜索附近设备";
 "Search apps on %1$@" = "搜索%1$@上的应用";
 "Search apps on this Mac" = "搜索此 Mac 上的 App";
@@ -455,6 +470,8 @@
 "Show" = "显示";
 "Show Controls" = "显示控制项";
 "Show Desktop" = "显示桌面";
+"Show as List" = "以列表显示";
+"Show as Tiles" = "以卡片显示";
 "Show as list" = "显示为列表";
 "Show as tiles" = "显示为图块";
 "Show the arrow keys" = "显示方向键";
@@ -537,6 +554,7 @@
 "The link can’t keep up with %1$@. Lower it in Settings." = "当前连接跟不上%1$@画质。请在设置中调低画质。";
 "The link to %1$@ can’t keep up." = "与%1$@的连接跟不上串流速度。";
 "The link to %1$@ is too slow for a steady picture, even at Low." = "与%1$@的连接太慢，即使使用低画质也无法稳定播放。";
+"The menus changed. Open the menu again." = "菜单已更改。请重新打开菜单。";
 "The picture is arriving slowly from %1$@. Choose Low quality or Standard resolution." = "来自%1$@的画面传输缓慢。请选择低画质或标准分辨率。";
 "The picture of %1$@ fills the screen below the bar." = "%1$@的画面填满工具栏下方的屏幕。";
 "The picture of %1$@ fills the top half of the screen." = "%1$@的画面填满屏幕上半部。";
@@ -591,6 +609,7 @@
 "Update Sill on %1$@ to send pinches to its apps." = "更新 %1$@ 上的 Sill，即可将捏合手势发送到其 App。";
 "Update Sill on %1$@ to use these." = "请更新%1$@上的 Sill 以使用这些功能。";
 "Update Sill on %1$@ to use this." = "请更新%1$@上的 Sill 以使用此功能。";
+"Update Sill on this %1$@ to keep using %2$@." = "更新此 %1$@ 上的 Sill 后，即可继续使用 %2$@。";
 "Upright, Sill adds keys and a trackpad." = "竖向握持时，Sill 会显示按键和触控板。";
 "Use %1$@" = "使用 %1$@";
 "Virtual Desktop" = "虚拟桌面";

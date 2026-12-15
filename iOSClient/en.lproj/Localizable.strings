@@ -5,6 +5,7 @@
 " Files %1$@ sends you are saved without asking." = " Files %1$@ sends you are saved without asking.";
 " Four-finger swipes and a Magic Keyboard trackpad’s gestures stay with iPadOS." = " Four-finger swipes and a Magic Keyboard trackpad’s gestures stay with iPadOS.";
 " In Trackpad mode, a pinch doesn’t zoom the picture." = " In Trackpad mode, a pinch doesn’t zoom the picture.";
+" It needs version %1$@ or later." = " It needs version %1$@ or later.";
 " Low Power Mode holds this %1$@ to %2$@ fps." = " Low Power Mode holds this %1$@ to %2$@ fps.";
 " Mute silences it on this %1$@ alone; %2$@ keeps sending and playing it." = " Mute silences it on this %1$@ alone; %2$@ keeps sending and playing it.";
 " Photos and videos from %1$@ go to your Photos library." = " Photos and videos from %1$@ go to your Photos library.";
@@ -67,6 +68,8 @@
 "%1$@ %2$@" = "%1$@ %2$@";
 "%1$@ and %2$@ need the USB cable or very fast Wi‑Fi; if the picture lags, step down." = "%1$@ and %2$@ need the USB cable or very fast Wi‑Fi; if the picture lags, step down.";
 "%1$@ answered with another key, so this %2$@ didn’t reconnect. Tap it to connect." = "%1$@ answered with another key, so this %2$@ didn’t reconnect. Tap it to connect.";
+"%1$@ closed the connection. Sill will reconnect when it can." = "%1$@ closed the connection. Sill will reconnect when it can.";
+"%1$@ closed the connection. Tap it to try again." = "%1$@ closed the connection. Tap it to try again.";
 "%1$@ couldn’t save %2$@." = "%1$@ couldn’t save %2$@.";
 "%1$@ couldn’t take the files." = "%1$@ couldn’t take the files.";
 "%1$@ declined the files." = "%1$@ declined the files.";
@@ -76,6 +79,8 @@
 "%1$@ didn’t arrive whole. Send it again." = "%1$@ didn’t arrive whole. Send it again.";
 "%1$@ didn’t show a code by itself. On the Mac, choose Pair iPhone or iPad… in the Sill menu." = "%1$@ didn’t show a code by itself. On the Mac, choose Pair iPhone or iPad… in the Sill menu.";
 "%1$@ didn’t show a code. On the Mac, choose Pair iPhone or iPad… in the Sill menu, then tap %2$@ again." = "%1$@ didn’t show a code. On the Mac, choose Pair iPhone or iPad… in the Sill menu, then tap %2$@ again.";
+"%1$@ disconnected. It will reconnect when the Mac is back." = "%1$@ disconnected. It will reconnect when the Mac is back.";
+"%1$@ disconnected. Sill will reconnect when it can reach it." = "%1$@ disconnected. Sill will reconnect when it can reach it.";
 "%1$@ doesn’t share files now." = "%1$@ doesn’t share files now.";
 "%1$@ doesn’t take files now." = "%1$@ doesn’t take files now.";
 "%1$@ doesn’t take files now. Turn on Share files with devices in Sill’s Settings on %2$@." = "%1$@ doesn’t take files now. Turn on Share files with devices in Sill’s Settings on %2$@.";
@@ -84,6 +89,7 @@
 "%1$@ has a new key since this %2$@ paired. Tap it to pair again." = "%1$@ has a new key since this %2$@ paired. Tap it to pair again.";
 "%1$@ icon" = "%1$@ icon";
 "%1$@ is a folder. Sill sends files, not folders." = "%1$@ is a folder. Sill sends files, not folders.";
+"%1$@ is already serving 8 devices." = "%1$@ is already serving 8 devices.";
 "%1$@ is locked. Unlock it to send files." = "%1$@ is locked. Unlock it to send files.";
 "%1$@ is on: hold %2$@ a second to keep it on." = "%1$@ is on: hold %2$@ a second to keep it on.";
 "%1$@ is on: swipe %2$@ for the arrow keys." = "%1$@ is on: swipe %2$@ for the arrow keys.";
@@ -96,12 +102,16 @@
 "%1$@ locked, so the transfer stopped." = "%1$@ locked, so the transfer stopped.";
 "%1$@ megabits per second" = "%1$@ megabits per second";
 "%1$@ now asks devices to pair. Tap it to pair this %2$@." = "%1$@ now asks devices to pair. Tap it to pair this %2$@.";
+"%1$@ quit Sill. This %2$@ reconnects when it’s back." = "%1$@ quit Sill. This %2$@ reconnects when it’s back.";
 "%1$@ removed this %2$@. Tap it to pair again." = "%1$@ removed this %2$@. Tap it to pair again.";
+"%1$@ removed this %2$@. To use it again, pair it again." = "%1$@ removed this %2$@. To use it again, pair it again.";
 "%1$@ runs an older Sill. Update Sill on the Mac to connect." = "%1$@ runs an older Sill. Update Sill on the Mac to connect.";
 "%1$@ second" = "%1$@ second";
 "%1$@ seconds" = "%1$@ seconds";
+"%1$@ stopped accepting connections from the internet. Connect through your VPN." = "%1$@ stopped accepting connections from the internet. Connect through your VPN.";
 "%1$@ stopped pairing after too many wrong codes. On the Mac, choose Pair iPhone or iPad… in the Sill menu, then tap %2$@ again." = "%1$@ stopped pairing after too many wrong codes. On the Mac, choose Pair iPhone or iPad… in the Sill menu, then tap %2$@ again.";
 "%1$@ stopped the transfer." = "%1$@ stopped the transfer.";
+"%1$@ turned off Remote Access." = "%1$@ turned off Remote Access.";
 "%1$@ wants to send you %2$@ (%3$@)." = "%1$@ wants to send you %2$@ (%3$@).";
 "%1$@ wants to send you %2$@." = "%1$@ wants to send you %2$@.";
 "%1$@ window" = "%1$@ window";
@@ -247,6 +257,7 @@
 "Efficient" = "Efficient";
 "Ends the tour. Take the Tour in Settings shows it again." = "Ends the tour. Take the Tour in Settings shows it again.";
 "Enter Code Instead" = "Enter Code Instead";
+"Enter the Code from %1$@" = "Enter the Code from %1$@";
 "Extreme" = "Extreme";
 "Files and photos you send go to %1$@ on %2$@, or to the folder chosen in Sill’s Settings there. They go as they are: photos and videos as originals." = "Files and photos you send go to %1$@ on %2$@, or to the folder chosen in Sill’s Settings there. They go as they are: photos and videos as originals.";
 "Files from %1$@ are in the Files app, in On My %2$@ › Sill." = "Files from %1$@ are in the Files app, in On My %2$@ › Sill.";
@@ -324,9 +335,11 @@
 "New Group…" = "New Group…";
 "Next" = "Next";
 "No files were chosen on %1$@." = "No files were chosen on %1$@.";
+"No items" = "No items";
 "Nobody answered on %1$@." = "Nobody answered on %1$@.";
 "None" = "None";
 "Not available on this version of macOS: %1$@" = "Not available on this version of macOS: %1$@";
+"Not connected." = "Not connected.";
 "Not on a test host." = "Not on a test host.";
 "Not paired" = "Not paired";
 "Not streaming" = "Not streaming";
@@ -423,6 +436,8 @@
 "Saved to %1$@." = "Saved to %1$@.";
 "Saved to Photos." = "Saved to Photos.";
 "Saves what %1$@ shows as a movie in Files › On My %2$@ › Sill › Sill Recordings, " = "Saves what %1$@ shows as a movie in Files › On My %2$@ › Sill › Sill Recordings, ";
+"Scan Code Instead" = "Scan Code Instead";
+"Scan the Code on %1$@" = "Scan the Code on %1$@";
 "Search Nearby" = "Search Nearby";
 "Search apps on %1$@" = "Search apps on %1$@";
 "Search apps on this Mac" = "Search apps on this Mac";
@@ -455,6 +470,8 @@
 "Show" = "Show";
 "Show Controls" = "Show Controls";
 "Show Desktop" = "Show Desktop";
+"Show as List" = "Show as List";
+"Show as Tiles" = "Show as Tiles";
 "Show as list" = "Show as list";
 "Show as tiles" = "Show as tiles";
 "Show the arrow keys" = "Show the arrow keys";
@@ -537,6 +554,7 @@
 "The link can’t keep up with %1$@. Lower it in Settings." = "The link can’t keep up with %1$@. Lower it in Settings.";
 "The link to %1$@ can’t keep up." = "The link to %1$@ can’t keep up.";
 "The link to %1$@ is too slow for a steady picture, even at Low." = "The link to %1$@ is too slow for a steady picture, even at Low.";
+"The menus changed. Open the menu again." = "The menus changed. Open the menu again.";
 "The picture is arriving slowly from %1$@. Choose Low quality or Standard resolution." = "The picture is arriving slowly from %1$@. Choose Low quality or Standard resolution.";
 "The picture of %1$@ fills the screen below the bar." = "The picture of %1$@ fills the screen below the bar.";
 "The picture of %1$@ fills the top half of the screen." = "The picture of %1$@ fills the top half of the screen.";
@@ -591,6 +609,7 @@
 "Update Sill on %1$@ to send pinches to its apps." = "Update Sill on %1$@ to send pinches to its apps.";
 "Update Sill on %1$@ to use these." = "Update Sill on %1$@ to use these.";
 "Update Sill on %1$@ to use this." = "Update Sill on %1$@ to use this.";
+"Update Sill on this %1$@ to keep using %2$@." = "Update Sill on this %1$@ to keep using %2$@.";
 "Upright, Sill adds keys and a trackpad." = "Upright, Sill adds keys and a trackpad.";
 "Use %1$@" = "Use %1$@";
 "Virtual Desktop" = "Virtual Desktop";

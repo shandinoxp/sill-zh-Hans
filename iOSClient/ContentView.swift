@@ -1632,7 +1632,7 @@ struct ConnectScreen: View {
                 Button(DeviceFilesCopy.cancel) { client.cancelShared() }
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Palette.accent)
-                    .accessibilityLabel("Don’t send \(DeviceFilesCopy.what(shared.names))")
+                    .accessibilityLabel(String(format: NSLocalizedString("Don’t send %1$@", comment: ""), String(describing: DeviceFilesCopy.what(shared.names))))
             }
             .padding(.horizontal, 10)
             .padding(.bottom, 6)
@@ -1764,7 +1764,7 @@ struct ConnectScreen: View {
             Button {
                 toggleStyle()
             } label: {
-                Label(style == .tiles ? "Show as List" : "Show as Tiles",
+                Label(style == .tiles ? NSLocalizedString("Show as List", comment: "") : NSLocalizedString("Show as Tiles", comment: ""),
                       systemImage: style == .tiles ? "list.bullet" : "square.grid.2x2")
             }
             if style == .tiles, client.macPreviews[id] != nil {

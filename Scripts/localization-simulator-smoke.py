@@ -25,7 +25,6 @@ def capture(device, bundle, app, out, family, verify):
         if started:
             simctl("boot", udid, timeout=90)
         simctl("bootstatus", udid, "-b", timeout=540)
-        simctl("status_bar", udid, "override", "--time", "9:41", check=False)
         simctl("install", udid, app, timeout=120)
         layout = "700x900" if family == "iPad" else "390x650"
         for language, locale in (("en", "en_US"), ("zh-Hans", "zh_CN")):

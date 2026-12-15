@@ -1,4 +1,4 @@
-# Sill 简体中文版
+# Sill v0.7.0-zh-Hans.1 简体中文版
 
 Sill 将 Mac 上的窗口或整个桌面串流到 iPhone 和 iPad。你可以通过触控、键盘、触控板或 Apple Pencil 在移动设备上操作 Mac。同一网络、USB 和无线直连均受支持，外出时可使用自己配置的 VPN 或远程访问。原版功能与系统要求见[英文 README](README.md)。
 
@@ -11,6 +11,8 @@ Sill 将 Mac 上的窗口或整个桌面串流到 iPhone 和 iPad。你可以通
 - 源码构建使用 macOS。Mac 端使用 Xcode 27，移动端使用 Xcode 27.1 和相应 iOS SDK。运行系统版本和构建 SDK 版本各有要求。
 
 ## 安装和开发
+
+- [GitHub Release 下载](https://github.com/shandinoxp/sill-zh-Hans/releases/tag/v0.7.0-zh-Hans.1)
 
 - [下载、安装与签名说明](docs/installation.zh-Hans.md)
 - [更新记录](docs/changelog.zh-Hans.md)

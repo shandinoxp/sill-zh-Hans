@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 QUOTED = r'"(?:[^"\\]|\\.)*"'
 ENTRY = re.compile(rf'(?P<key>{QUOTED}|\w+)\s*=\s*(?P<value>{QUOTED});')
 PLACEHOLDER = re.compile(r'%([1-9]\d*)\$@')
-LOOKUP = re.compile(rf'NSLocalizedString\(({QUOTED}), comment: ""\)')
+LOOKUP = re.compile(rf'NSLocalizedString\(\s*({QUOTED}),\s*comment:\s*{QUOTED}\)')
 SWIFT_UNICODE = re.compile(r'\\u\{([\da-fA-F]+)\}')
 
 
@@ -42,13 +42,21 @@ def check(root, source_root, info_plists):
         assert en, f"{root.name}/{table}: table is empty"
         for key, chinese in zh.items():
             assert chinese.strip(), f"{root.name}/{table}: empty translation for {key!r}"
-            assert placeholders(en[key]) == placeholders(chinese), f"{root.name}/{table}: placeholder mismatch for {key!r}"
+            expected = placeholders(en[key])
+            assert expected == placeholders(chinese), f"{root.name}/{table}: placeholder mismatch for {key!r}"
+            if expected:
+                for value in (en[key], chinese):
+                    remainder = PLACEHOLDER.sub("", value.replace("%%", ""))
+                    assert "%" not in remainder, f"{root.name}/{table}: unescaped percent in {key!r}"
+                assert sorted(map(int, expected)) == list(range(1, len(expected) + 1)), f"{root.name}/{table}: invalid placeholder order in {key!r}"
         if table == "Localizable.strings":
             shared = ROOT / "Sources/StreamProtocol"
             shared_sources = (shared / "ClipboardPolicy.swift", shared / "VirtualDesktopWords.swift")
+            if source_root == "iOSClient":
+                shared_sources += (shared / "FilePolicy.swift",)
             host = ROOT / "Sources/SillHost"
             host_sources = tuple(host / name for name in (
-                "DarkenPolicy.swift", "PrivacyPolicy.swift", "VirtualDesktopBudget.swift", "VirtualDesktopSize.swift",
+                "CaptureRestart.swift", "DarkenPolicy.swift", "PrivacyPolicy.swift", "VirtualDesktopBudget.swift", "VirtualDesktopSize.swift",
             )) if source_root == "Sources/SillMenuBar" else ()
             for swift in (*sources.glob("*.swift"), *shared_sources, *host_sources):
                 for literal in LOOKUP.findall(swift.read_text(encoding="utf-8")):

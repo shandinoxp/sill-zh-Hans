@@ -1364,7 +1364,7 @@ check(newCombos == 864, "What's New's combinations: \(newCombos)")
 // Its words are their screens' own (the files this check does not compile, read as text).
 func source(_ path: String) -> String { (try? String(contentsOfFile: path, encoding: .utf8)) ?? "" }
 func lookup(_ path: String, _ key: String) -> Bool {
-    source(path).contains("NSLocalizedString(\\"\(key)\\", comment:")
+    source(path).contains("NSLocalizedString(\"\(key)\", comment:")
 }
 
 check(lookup("iOSClient/HostSettingsPanel.swift", TourPolicy.touchModeTitle)

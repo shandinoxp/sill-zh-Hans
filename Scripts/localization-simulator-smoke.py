@@ -17,7 +17,7 @@ def simctl(*args, timeout=45, capture=False, check=True):
     )
 
 
-def capture(device, bundle, app, out, family):
+def capture(device, bundle, app, out, family, verify):
     udid = device["udid"]
     print(f'{family}: {device["name"]} ({device["runtime"]}), {device["state"]}', flush=True)
     started = device["state"] != "Booted"
@@ -32,12 +32,17 @@ def capture(device, bundle, app, out, family):
             simctl("launch", "--terminate-running-process", udid, bundle,
                    "-AppleLanguages", f"({language})", "-AppleLocale", locale,
                    "-SillLayout", layout, "-SillSettings", "1")
-            time.sleep(4)
             target = out / f"{family}-{language}.png"
-            simctl("io", udid, "screenshot", "--type=png", target)
-            with target.open("rb") as screenshot:
-                if screenshot.read(8) != b"\x89PNG\r\n\x1a\n":
-                    raise RuntimeError(f"Invalid screenshot: {target}")
+            for delay in (4, 6, 10):
+                time.sleep(delay)
+                simctl("io", udid, "screenshot", "--type=png", target)
+                result = subprocess.run(
+                    [verify, language, target], timeout=30, check=False,
+                )
+                if result.returncode == 0:
+                    break
+            else:
+                raise RuntimeError(f"Settings did not display in {language}")
     finally:
         try:
             if started:
@@ -53,6 +58,7 @@ def main():
     parser.add_argument("app", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("family", choices=("iPhone", "iPad"))
+    parser.add_argument("verify", type=Path)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.app / "Info.plist").open("rb") as info:
@@ -66,7 +72,7 @@ def main():
     devices.sort(key=lambda device: (device["state"] != "Booted", "Duo" in device["name"]))
     for device in devices[:2]:
         try:
-            capture(device, bundle, args.app, args.out, args.family)
+            capture(device, bundle, args.app, args.out, args.family, args.verify)
             return
         except (subprocess.SubprocessError, RuntimeError) as error:
             print(f'{device["name"]}: {error}', file=sys.stderr, flush=True)

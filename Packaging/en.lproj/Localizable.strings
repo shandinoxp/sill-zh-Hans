@@ -226,6 +226,7 @@
 "New Code" = "New Code";
 "No VPN is running on this Mac. Install one such as Tailscale on this Mac and on your iPhone or iPad, or allow connections from the internet below." = "No VPN is running on this Mac. Install one such as Tailscale on this Mac and on your iPhone or iPad, or allow connections from the internet below.";
 "No device has connected yet: up to %1$@, the largest current iPad’s, or as many pixels a second at a lower rate." = "No device has connected yet: up to %1$@, the largest current iPad’s, or as many pixels a second at a lower rate.";
+"No display is on. The desktop streams again when one is." = "No display is on. The desktop streams again when one is.";
 "No paired devices yet." = "No paired devices yet.";
 "No shared network needed; Wi‑Fi streams can stutter" = "No shared network needed; Wi‑Fi streams can stutter";
 "None" = "None";
@@ -424,6 +425,7 @@
 "That doesn’t look like an address. Try home.example.net, or home.example.net:17455." = "That doesn’t look like an address. Try home.example.net, or home.example.net:17455.";
 "That’s more than Sill sends to %1$@: up to %2$@ × %3$@ at 120 Hz, or as many pixels a second at a lower rate." = "That’s more than Sill sends to %1$@: up to %2$@ × %3$@ at 120 Hz, or as many pixels a second at a lower rate.";
 "The Mac keeps playing it too" = "The Mac keeps playing it too";
+"The capture couldn’t start again. Pick a window on the device to try again." = "The capture couldn’t start again. Pick a window on the device to try again.";
 "The devices you pair in Devices can connect from afar while Remote Access is on." = "The devices you pair in Devices can connect from afar while Remote Access is on.";
 "The hardware encoder is busy or not answering, so streams use the software encoder: up to 60 fps at Standard resolution. Sill switches back by itself once it keeps up again." = "The hardware encoder is busy or not answering, so streams use the software encoder: up to 60 fps at Standard resolution. Sill switches back by itself once it keeps up again.";
 "The hardware encoder is stuck, so streams use the software encoder: up to 60 fps at Standard resolution. Restarting the Mac fixes this." = "The hardware encoder is stuck, so streams use the software encoder: up to 60 fps at Standard resolution. Restarting the Mac fixes this.";
@@ -507,6 +509,10 @@
 "macOS asks before Sill reads the clipboard, so what you copy here stays on this Mac." = "macOS asks before Sill reads the clipboard, so what you copy here stays on this Mac.";
 "macOS doesn’t let Sill read the clipboard, so what you copy here stays on this Mac." = "macOS doesn’t let Sill read the clipboard, so what you copy here stays on this Mac.";
 "macOS is running Sill from a temporary copy. Move Sill to your Applications folder, open it from there, then update." = "macOS is running Sill from a temporary copy. Move Sill to your Applications folder, open it from there, then update.";
+"macOS keeps stopping the capture. Pick a window on the device to try again." = "macOS keeps stopping the capture. Pick a window on the device to try again.";
+"macOS stopped the capture. Starting it again…" = "macOS stopped the capture. Starting it again…";
+"macOS’s screen capture isn’t answering. Quit and reopen Sill to stream again." = "macOS’s screen capture isn’t answering. Quit and reopen Sill to stream again.";
+"macOS’s screen capture was interrupted. Starting it again…" = "macOS’s screen capture was interrupted. Starting it again…";
 "no device" = "no device";
 "or" = "or";
 "or at once with a key or click on this Mac." = "or at once with a key or click on this Mac.";

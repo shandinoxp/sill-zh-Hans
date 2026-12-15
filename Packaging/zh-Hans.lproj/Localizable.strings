@@ -226,6 +226,7 @@
 "New Code" = "新配对码";
 "No VPN is running on this Mac. Install one such as Tailscale on this Mac and on your iPhone or iPad, or allow connections from the internet below." = "此 Mac 未运行 VPN。请在此 Mac 和 iPhone 或 iPad 上安装 Tailscale 等 VPN，或在下方允许来自互联网的连接。";
 "No device has connected yet: up to %1$@, the largest current iPad’s, or as many pixels a second at a lower rate." = "尚无设备连接。上限为 %1$@，按目前屏幕最大的 iPad 计算。降低刷新率可在同样的每秒像素上限内使用更高分辨率。";
+"No display is on. The desktop streams again when one is." = "当前没有开启的显示器。任何显示器开启后会恢复桌面串流。";
 "No paired devices yet." = "还没有已配对的设备。";
 "No shared network needed; Wi‑Fi streams can stutter" = "无需连接同一网络，Wi-Fi 串流可能卡顿";
 "None" = "无";
@@ -424,6 +425,7 @@
 "That doesn’t look like an address. Try home.example.net, or home.example.net:17455." = "地址格式似乎不正确。请尝试 home.example.net 或 home.example.net:17455。";
 "That’s more than Sill sends to %1$@: up to %2$@ × %3$@ at 120 Hz, or as many pixels a second at a lower rate." = "此设置超出了 Sill 向%1$@传输的上限：120 Hz 时最高为 %2$@ × %3$@，降低刷新率可在同样的每秒像素上限内使用更高分辨率。";
 "The Mac keeps playing it too" = "Mac 也会继续播放";
+"The capture couldn’t start again. Pick a window on the device to try again." = "无法重新启动屏幕捕捉。请在设备上选取窗口以重试。";
 "The devices you pair in Devices can connect from afar while Remote Access is on." = "开启远程访问后，在“设备”中配对的设备可以从外部连接。";
 "The hardware encoder is busy or not answering, so streams use the software encoder: up to 60 fps at Standard resolution. Sill switches back by itself once it keeps up again." = "硬件编码器繁忙或无响应，串流将使用软件编码器，最高支持标准分辨率下 60 帧/秒。硬件编码器恢复后，Sill 会自动切换回去。";
 "The hardware encoder is stuck, so streams use the software encoder: up to 60 fps at Standard resolution. Restarting the Mac fixes this." = "硬件编码器无响应，串流将使用软件编码器，最高支持标准分辨率下 60 帧/秒。重启 Mac 可恢复硬件编码。";
@@ -507,6 +509,10 @@
 "macOS asks before Sill reads the clipboard, so what you copy here stays on this Mac." = "macOS 会在 Sill 读取剪贴板前询问，因此在此处拷贝的内容只保留在此 Mac 上。";
 "macOS doesn’t let Sill read the clipboard, so what you copy here stays on this Mac." = "macOS 不允许 Sill 读取剪贴板，因此在此处拷贝的内容只保留在此 Mac 上。";
 "macOS is running Sill from a temporary copy. Move Sill to your Applications folder, open it from there, then update." = "macOS 正在运行 Sill 的临时副本。请将 Sill 移到“应用程序”，从该文件夹打开后再更新。";
+"macOS keeps stopping the capture. Pick a window on the device to try again." = "macOS 反复停止屏幕捕捉。请在设备上选取窗口以重试。";
+"macOS stopped the capture. Starting it again…" = "macOS 已停止屏幕捕捉，正在重新启动…";
+"macOS’s screen capture isn’t answering. Quit and reopen Sill to stream again." = "macOS 的屏幕捕捉无响应。请退出并重新打开 Sill 以恢复串流。";
+"macOS’s screen capture was interrupted. Starting it again…" = "macOS 的屏幕捕捉已中断，正在重新启动…";
 "no device" = "无设备";
 "or" = "或";
 "or at once with a key or click on this Mac." = "在此 Mac 上按键或点按也可立即恢复屏幕。";

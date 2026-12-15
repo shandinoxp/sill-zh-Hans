@@ -71,9 +71,17 @@ public enum VirtualDesktopWords {
     // MARK: Sill for Mac (Settings › Displays, the status menu, the card)
 
     /// Settings › Displays' switch.
-    public static let macSwitch = NSLocalizedString("Add a desktop for your devices", comment: "")
-    /// Its footnote.
-    public static let macFootnote = NSLocalizedString("Your iPhone or iPad gets a desktop of its own after this Mac’s screens: tap Desktop on the device to step to it. It is the size of the device that shows it, unless you choose another, and is here only while a device shows it. Windows you leave on it move to your main screen 30 seconds after no device shows it, and go back when it returns. Your devices can turn it on from their Settings too.", comment: "")
+    public static let macSwitch = "Add a desktop for your devices"
+    /// Its footnote, with the wait in force (`seconds`: HostConfig.virtualDesktopWait, 5 or 30).
+    public static func macFootnote(seconds: Int) -> String {
+        "Your iPhone or iPad gets a desktop of its own after this Mac’s screens: tap Desktop on the device to step to it. It is the size of the device that shows it, unless you choose another, and is here only while a device shows it. Windows you leave on it move to your main screen \(waitChoice(seconds: seconds)) after no device shows it, and go back when it returns. Your devices can turn it on from their Settings too."
+    }
+    /// The wait's picker under the switches (HostConfig.virtualDesktopWait; Noah, 2026-11-29: "a choice in Settings of 5 or
+    /// 30 seconds, with 5 as the default"), in the form of Settings › Devices' Stay dark after the last device leaves. The
+    /// Mac's alone: a device's panel shows no wait.
+    public static let waitMacPicker = "Keep it after no device shows it"
+    /// Its choices: "5 seconds", "30 seconds".
+    public static func waitChoice(seconds: Int) -> String { "\(seconds) second\(seconds == 1 ? "" : "s")" }
     /// Under the Resolution and Refresh Rate pickers.
     public static let pickersFootnote = NSLocalizedString("A new size or rate applies the next time the Virtual Desktop is made. Larger sizes and 120 Hz may not keep their full frame rate on every Mac: Sill drops frames rather than letting the picture fall behind. 120 Hz needs a ProMotion iPhone or iPad.", comment: "")
     /// Beside a size more than 4096 pixels wide.
@@ -83,12 +91,12 @@ public enum VirtualDesktopWords {
     /// Without Accessibility: it works, but Sill moves no window off it or back.
     public static let withoutAccessibility = NSLocalizedString("Without Accessibility, windows left on it go where macOS puts them", comment: "")
 
-    /// "Showing on iPad mini: 1218 × 800, 60 Hz" (Settings › Displays' status), or "1218 × 800, 60 Hz, for iPad mini" while
-    /// it exists and no device shows it.
-    public static func status(widthPt: Int, heightPt: Int, hz: Int, device: String?, shown: Bool) -> String {
+    /// "Showing on iPad mini: 1218 × 800, 60 Hz" (Settings › Displays' status), or "1218 × 800, 60 Hz, for iPad mini, until
+    /// no device has shown it for 5 seconds" while it exists and no device shows it (`seconds`: the wait in force).
+    public static func status(widthPt: Int, heightPt: Int, hz: Int, device: String?, shown: Bool, seconds: Int) -> String {
         let size = "\(widthPt) × \(heightPt), \(hz) Hz"
-        if shown { return device.map { String(format: NSLocalizedString("Showing on %1$@: %2$@", comment: ""), String(describing: $0), String(describing: size)) } ?? String(format: NSLocalizedString("Showing: %1$@", comment: ""), String(describing: size)) }
-        return size + (device.map { String(format: NSLocalizedString(", for %1$@", comment: ""), String(describing: $0)) } ?? "") + NSLocalizedString(", until no device has shown it for 30 seconds", comment: "")
+        if shown { return device.map { "Showing on \($0): \(size)" } ?? "Showing: \(size)" }
+        return size + (device.map { ", for \($0)" } ?? "") + ", until no device has shown it for \(waitChoice(seconds: seconds))"
     }
 
     /// The status menu's item.

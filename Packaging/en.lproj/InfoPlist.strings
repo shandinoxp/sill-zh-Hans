@@ -1,2 +1,3 @@
 NSLocalNetworkUsageDescription = "Sill makes this Mac visible to your iPhone and iPad on the same network so they can stream its windows.";
 NSRemovableVolumesUsageDescription = "Sill lists the apps on your external drives in the Apps list on your iPhone and iPad.";
+NSAudioCaptureUsageDescription = "Sill silences this Mac’s speakers while its screen is dark, when Silence this Mac’s speakers too is on. Nothing is recorded or saved.";

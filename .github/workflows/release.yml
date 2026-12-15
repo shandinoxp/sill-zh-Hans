@@ -31,7 +31,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', '!v*-zh-Hans.*']
   workflow_dispatch:
     inputs:
       tag:

@@ -1,9 +1,9 @@
-name: Simplified Chinese development builds
+name: Sill 0.7.0 Simplified Chinese
 
 on:
   workflow_dispatch:
   push:
-    branches: [localization/zh-Hans]
+    branches: [localization/v0.7.0-zh-Hans.1]
 
 permissions:
   contents: read
@@ -32,6 +32,7 @@ jobs:
           mkdir -p artifacts
           SILL_SIGN_IDENTITY=- SILL_UNIVERSAL=1 Scripts/make-app.sh
           codesign --verify --strict .build/Sill.app
+          xcrun lipo -verify_arch arm64 x86_64 .build/Sill.app/Contents/MacOS/Sill
           for locale in en zh-Hans; do
             test -f ".build/Sill.app/Contents/Resources/$locale.lproj/Localizable.strings"
             test -f ".build/Sill.app/Contents/Resources/$locale.lproj/InfoPlist.strings"
@@ -40,11 +41,14 @@ jobs:
           ditto .build/Sill.app "$RUNNER_TEMP/SillDiskImage/Sill.app"
           ln -s /Applications "$RUNNER_TEMP/SillDiskImage/Applications"
           hdiutil create -volname 'Sill 简体中文版' -srcfolder "$RUNNER_TEMP/SillDiskImage" -format UDZO artifacts/Sill-zh-Hans-macOS.dmg
-      - name: Upload Mac disk image
+          ditto -c -k --sequesterRsrc --keepParent .build/Sill.app artifacts/Sill-zh-Hans-macOS.zip
+          hdiutil verify artifacts/Sill-zh-Hans-macOS.dmg
+          unzip -tq artifacts/Sill-zh-Hans-macOS.zip
+      - name: Upload Mac disk image and ZIP
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Sill-zh-Hans-macOS
-          path: artifacts/Sill-zh-Hans-macOS.dmg
+          path: artifacts/Sill-zh-Hans-macOS.*
           if-no-files-found: error
 
   ios:
@@ -120,38 +124,44 @@ jobs:
           name: Sill-zh-Hans-IPA
           path: artifacts/Sill-zh-Hans-unsigned.ipa
           if-no-files-found: error
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/select-xcode
+        with:
+          version: '27.1'
+          allow-beta: 'true'
+          fallback: 'false'
       - name: Build iOS and iPadOS simulator app
-        id: simulator
-        if: ${{ !cancelled() && steps.ios_xcode.outcome == 'success' }}
         run: |
           xcodebuild -project iOSClient/Sill.xcodeproj -scheme Sill \
             -destination 'generic/platform=iOS Simulator' -configuration Debug \
-            -derivedDataPath "$RUNNER_TEMP/SillSimulator" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build 2>&1 | tee "$RUNNER_TEMP/sill-simulator.log"
+            -derivedDataPath "$RUNNER_TEMP/SillSimulator" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
           xcrun simctl list devices available
-      - name: Capture English and Simplified Chinese settings on available simulators
-        id: screenshots
-        if: ${{ !cancelled() && steps.simulator.outcome == 'success' }}
-        timeout-minutes: 8
+      - name: Capture English and Simplified Chinese settings
+        timeout-minutes: 28
         run: |
-          bash Scripts/localization-simulator-smoke.sh \
+          python3 Scripts/localization-simulator-smoke.py \
             "$RUNNER_TEMP/SillSimulator/Build/Products/Debug-iphonesimulator/Sill.app" \
-            artifacts/simulator-screenshots
+            artifacts/simulator-screenshots "${{ matrix.family }}"
       - name: Upload localization screenshots
-        if: ${{ !cancelled() && (steps.screenshots.outcome == 'success' || steps.screenshots.outcome == 'failure') }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: Sill-localization-screenshots
+          name: Sill-localization-screenshots-${{ matrix.family }}
           path: artifacts/simulator-screenshots
           if-no-files-found: warn
-      - name: Report native build errors
-        if: failure()
-        run: |
-          for log in "$RUNNER_TEMP"/sill-{archive,simulator}.log; do
-            if [ ! -f "$log" ]; then continue; fi
-            grep -E -m 20 '^(/.*:[0-9]+:[0-9]+: |xcodebuild: )?(error:|fatal error:)|^\*\* (ARCHIVE|BUILD) FAILED' "$log" | while IFS= read -r line; do
-              printf '::error::%s\n' "${line//%/%25}"
-            done || true
-          done
 
   upstream-checks:
     runs-on: xcode-27
@@ -159,7 +169,7 @@ jobs:
       fail-fast: false
       matrix:
         shard: [0, 1, 2, 3]
-    timeout-minutes: 20
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash

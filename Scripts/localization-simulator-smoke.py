@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Capture both locales on one simulator in an isolated GitHub Actions matrix job."""
+
+import argparse
+import json
+from pathlib import Path
+import plistlib
+import subprocess
+import sys
+import time
+
+
+def simctl(*args, timeout=45, capture=False, check=True):
+    return subprocess.run(
+        ["xcrun", "simctl", *map(str, args)],
+        timeout=timeout, check=check, text=True, capture_output=capture,
+    )
+
+
+def capture(device, bundle, app, out, family):
+    udid = device["udid"]
+    print(f'{family}: {device["name"]} ({device["runtime"]}), {device["state"]}', flush=True)
+    started = device["state"] != "Booted"
+    try:
+        if started:
+            simctl("boot", udid, timeout=90)
+        simctl("bootstatus", udid, "-b", timeout=540)
+        simctl("status_bar", udid, "override", "--time", "9:41", check=False)
+        simctl("install", udid, app, timeout=120)
+        layout = "700x900" if family == "iPad" else "390x650"
+        for language, locale in (("en", "en_US"), ("zh-Hans", "zh_CN")):
+            simctl("launch", "--terminate-running-process", udid, bundle,
+                   "-AppleLanguages", f"({language})", "-AppleLocale", locale,
+                   "-SillLayout", layout, "-SillSettings", "1")
+            time.sleep(4)
+            target = out / f"{family}-{language}.png"
+            simctl("io", udid, "screenshot", "--type=png", target)
+            with target.open("rb") as screenshot:
+                if screenshot.read(8) != b"\x89PNG\r\n\x1a\n":
+                    raise RuntimeError(f"Invalid screenshot: {target}")
+    finally:
+        try:
+            if started:
+                simctl("shutdown", udid, check=False)
+            else:
+                simctl("terminate", udid, bundle, check=False)
+        except subprocess.TimeoutExpired as error:
+            print(f"Simulator cleanup: {error}", file=sys.stderr, flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("app", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("family", choices=("iPhone", "iPad"))
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    with (args.app / "Info.plist").open("rb") as info:
+        bundle = plistlib.load(info)["CFBundleIdentifier"]
+    runtimes = json.loads(simctl("list", "devices", "available", "--json", capture=True).stdout)
+    devices = [
+        dict(device, runtime=runtime)
+        for runtime, entries in runtimes["devices"].items() for device in entries
+        if device["isAvailable"] and device["name"].startswith(args.family)
+    ]
+    devices.sort(key=lambda device: (device["state"] != "Booted", "Duo" in device["name"]))
+    for device in devices[:2]:
+        try:
+            capture(device, bundle, args.app, args.out, args.family)
+            return
+        except (subprocess.SubprocessError, RuntimeError) as error:
+            print(f'{device["name"]}: {error}', file=sys.stderr, flush=True)
+    sys.exit(f"No {args.family} simulator completed both screenshot captures")
+
+
+if __name__ == "__main__":
+    main()

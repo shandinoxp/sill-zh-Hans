@@ -1,0 +1,3 @@
+NSLocalNetworkUsageDescription = "Sill 让同一网络上的 iPhone 和 iPad 发现此 Mac，以便串流其窗口。";
+NSRemovableVolumesUsageDescription = "Sill 会在 iPhone 和 iPad 的应用列表中列出外置驱动器上的应用。";
+NSAudioCaptureUsageDescription = "启用“同时静音此 Mac 的扬声器”后，Sill 会在屏幕变暗时将扬声器静音。音频不会被录制或保存。";

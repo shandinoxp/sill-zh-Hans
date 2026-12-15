@@ -22,11 +22,22 @@ struct LiveDevicesPane: View {
                     lockAfterSession: $settings.config.lockAfterSession,
                     lockSleepsDisplay: $settings.config.lockSleepsDisplay,
                     lockOnlyAfterAway: $settings.config.lockOnlyAfterAway,
+                    lockWait: $settings.config.lockWait,
                     darkenScreen: $settings.darkenScreenOn,
                     darkenOnlyAway: $settings.darkenOnlyAway,
                     darkenKeysLock: $settings.config.darkenKeysLock,
                     darkenHidesPointer: $settings.config.darkenHidesPointer,
                     darkenWait: $settings.config.darkenWait,
+                    darkenCoversDrops: $settings.config.darkenCoversDrops,
+                    darkenVoiceOverLocks: $settings.config.darkenVoiceOverLocks,
+                    lockNotAfterUnlockHere: $settings.config.lockNotAfterUnlockHere,
+                    // Turned on, it asks for System Audio Recording (Noah, 2026-11-29).
+                    darkenSilencesSpeakers: Binding(get: { settings.config.darkenSilencesSpeakers },
+                                                    set: { on in
+                                                        settings.config.darkenSilencesSpeakers = on
+                                                        if on { model.permissions.requestSystemAudio() }
+                                                    }),
+                    systemAudio: model.permissions.systemAudio,
                     requirePairingProblem: model.requirePairingProblem,
                     privacyLock: model.coordinator?.status.snapshot.privacyLock ?? PrivacyLockStatus(),
                     accessibility: model.permissions.accessibility,
@@ -60,10 +71,12 @@ struct DevicesPane: View {
     @Binding var offConsoleView: Bool
     /// Lock this Mac when the last device leaves (HostConfig.lockAfterSession; docs/privacy-mode-plan.md, part 1), and
     /// the two switches shown under it while it is on: Turn off its display too (HostConfig.lockSleepsDisplay) and
-    /// Only after a device away from home (HostConfig.lockOnlyAfterAway).
+    /// Only after a device away from home (HostConfig.lockOnlyAfterAway), and Wait before locking (HostConfig.lockWait, 5
+    /// or 30 seconds; Noah, 2026-12-08).
     @Binding var lockAfterSession: Bool
     @Binding var lockSleepsDisplay: Bool
     @Binding var lockOnlyAfterAway: Bool
+    @Binding var lockWait: HostConfig.LockWait
     /// Darken this Mac's screen (HostConfig.darkenScreen; docs/privacy-mode-plan.md, part 2), and the rows shown under it
     /// while it is on: Only while a device is away from home (HostSettings.darkenOnlyAway, which the scope is made from:
     /// DarkenPolicy.scope), A key or click on this Mac locks it (HostConfig.darkenKeysLock), Hide the pointer too
@@ -73,6 +86,16 @@ struct DevicesPane: View {
     @Binding var darkenKeysLock: Bool
     @Binding var darkenHidesPointer: Bool
     @Binding var darkenWait: HostConfig.DarkenWait
+    /// Run 9 of PR #400: Stay dark 30 seconds if a connection drops (HostConfig.darkenCoversDrops, shown while the wait is
+    /// 5 seconds), Starting VoiceOver on this Mac locks it (HostConfig.darkenVoiceOverLocks), and under the lock, while
+    /// darkening is on, Not if you unlocked it here meanwhile (HostConfig.lockNotAfterUnlockHere).
+    @Binding var darkenCoversDrops: Bool
+    @Binding var darkenVoiceOverLocks: Bool
+    @Binding var lockNotAfterUnlockHere: Bool
+    /// Run 9 (known defect 2): Silence this Mac's speakers too (HostConfig.darkenSilencesSpeakers), shown on macOS 14.2 and
+    /// later, with its warning while System Audio Recording is not allowed (PermissionsModel.systemAudio).
+    @Binding var darkenSilencesSpeakers: Bool
+    var systemAudio: DarkenPolicy.Speakers.Access = .unavailable
     /// The last Require pairing change the identity store did not keep.
     var requirePairingProblem: AppModel.RequirePairingProblem?
     /// The lock's state as the host runs it: its warning (no display to type the password at, or the last lock
@@ -100,21 +123,21 @@ struct DevicesPane: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Require pairing", isOn: $requirePairing)
+                Toggle(NSLocalizedString("Require pairing", comment: ""), isOn: $requirePairing)
                     .disabled(unavailable != nil)
                 if let problem = unavailable {
-                    Warning("Devices can’t connect: Sill couldn’t use its key in your keychain (\(withoutFullStop(problem))). Quit Sill and open it again, and choose Always Allow if the keychain asks.")
+                    Warning(String(format: NSLocalizedString("Devices can’t connect: Sill couldn’t use its key in your keychain (%1$@). Quit Sill and open it again, and choose Always Allow if the keychain asks.", comment: ""), String(describing: withoutFullStop(problem))))
                 } else if let p = requirePairingProblem {
                     let reason = withoutFullStop(p.reason)
                     Warning(p.wanted
-                            ? "Pairing is required until Sill quits: Sill couldn’t update the keychain (\(reason)). Try again."
-                            : "Pairing is still required: Sill couldn’t update the keychain (\(reason)). Try again.")
+                            ? String(format: NSLocalizedString("Pairing is required until Sill quits: Sill couldn’t update the keychain (%1$@). Try again.", comment: ""), String(describing: reason))
+                            : String(format: NSLocalizedString("Pairing is still required: Sill couldn’t update the keychain (%1$@). Try again.", comment: ""), String(describing: reason)))
                 }
             } footer: {
                 if requirePairing {
-                    Footnote("Each iPhone or iPad pairs once: over the USB cable by itself, or on Wi\u{2011}Fi with a code this Mac shows when the device asks. Everything devices send and receive is encrypted.")
+                    Footnote(NSLocalizedString("Each iPhone or iPad pairs once: over the USB cable by itself, or on Wi\u{2011}Fi with a code this Mac shows when the device asks. Everything devices send and receive is encrypted.", comment: ""))
                 } else {
-                    Label("Any device on your network (or nearby, with Direct Wireless Connection on) and any app on this Mac can see and control it without pairing. Connections are still encrypted.",
+                    Label(NSLocalizedString("Any device on your network (or nearby, with Direct Wireless Connection on) and any app on this Mac can see and control it without pairing. Connections are still encrypted.", comment: ""),
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.footnote)
                         .foregroundStyle(.orange)
@@ -123,15 +146,15 @@ struct DevicesPane: View {
                 }
             }
             Section {
-                Toggle("Show the pairing window to screen sharing", isOn: $showPairingWindowToScreenSharing)
+                Toggle(NSLocalizedString("Show the pairing window to screen sharing", comment: ""), isOn: $showPairingWindowToScreenSharing)
             } footer: {
-                Footnote("Turn this on to pair while you use this Mac through Screen Sharing or another remote desktop app, as you would a Mac without a display. While it’s on, anyone who can see this Mac’s screen remotely can read the code. Devices streaming this Mac never show the window.")
+                Footnote(NSLocalizedString("Turn this on to pair while you use this Mac through Screen Sharing or another remote desktop app, as you would a Mac without a display. While it’s on, anyone who can see this Mac’s screen remotely can read the code. Devices streaming this Mac never show the window.", comment: ""))
             }
             // The off-console view (docs/off-console-plan.md, issue #316): at once, no restart; the Mac's alone.
             Section {
-                Toggle("Show this account while another user is on the screen", isOn: $offConsoleView)
+                Toggle(NSLocalizedString("Show this account while another user is on the screen", comment: ""), isOn: $offConsoleView)
             } footer: {
-                Footnote("For a Mac you reach only through Sill. While another user, or the login window, is on this Mac’s screen, devices see this account’s own desktop and windows instead of nothing: not what the screen shows, and nothing they tap or type reaches this account until it’s back on the screen.")
+                Footnote(NSLocalizedString("For a Mac you reach only through Sill. While another user, or the login window, is on this Mac’s screen, devices see this account’s own desktop and windows instead of nothing: not what the screen shows, and nothing they tap or type reaches this account until it’s back on the screen.", comment: ""))
             }
             // Darken this Mac's screen (docs/privacy-mode-plan.md, part 2; #133, #323): at once, no restart; the Mac's
             // alone. While it is on, its two switches (the plan's open decisions 2 and 3) and Accessibility's warning, the
@@ -144,16 +167,27 @@ struct DevicesPane: View {
                     if darkenKeysLock, !accessibility {
                         Warning(DarkenPolicy.Words.accessibilityWarning)
                     }
+                    Toggle(DarkenPolicy.Words.voiceOverToggle, isOn: $darkenVoiceOverLocks)
+                    if DarkenPolicy.Speakers.offered(systemAudio) {
+                        Toggle(DarkenPolicy.Speakers.toggle, isOn: $darkenSilencesSpeakers)
+                        if darkenSilencesSpeakers, let warning = DarkenPolicy.Speakers.warning(systemAudio) {
+                            Warning(warning)
+                        }
+                    }
                     Toggle(DarkenPolicy.Words.pointerToggle, isOn: $darkenHidesPointer)
                     Picker(DarkenPolicy.Words.waitPicker, selection: $darkenWait) {
                         ForEach(HostConfig.DarkenWait.allCases, id: \.self) { wait in
                             Text(DarkenPolicy.Words.waitChoice(wait)).tag(wait)
                         }
                     }
+                    if darkenWait == .short {
+                        Toggle(DarkenPolicy.Words.dropsToggle, isOn: $darkenCoversDrops)
+                    }
                 }
             } footer: {
                 Footnote(darkenScreen ? DarkenPolicy.Words.footnoteOn(onlyAway: darkenOnlyAway, keysLock: darkenKeysLock,
-                                                                      wait: darkenWait.seconds, lock: lockAfterSession)
+                                                                      wait: darkenWait.seconds, lock: lockAfterSession,
+                                                                      drops: darkenCoversDrops)
                                       : DarkenPolicy.Words.footnoteOff)
             }
             // Lock this Mac when the last device leaves (docs/privacy-mode-plan.md, part 1; #283, #275): at once, no
@@ -164,12 +198,24 @@ struct DevicesPane: View {
                 if lockAfterSession {
                     Toggle(PrivacyPolicy.Words.sleepToggle, isOn: $lockSleepsDisplay)
                     Toggle(PrivacyPolicy.Words.awayToggle, isOn: $lockOnlyAfterAway)
+                    // Run 9: only with darkening on, which tells the lock each unlock.
+                    if darkenScreen {
+                        Toggle(PrivacyPolicy.Words.unlockHereToggle, isOn: $lockNotAfterUnlockHere)
+                    }
+                    // Noah, 2026-12-08: "Make it a choice of 5 or 30 like darkening has" (its footnote says a drop's 30).
+                    Picker(PrivacyPolicy.Words.waitPicker, selection: $lockWait) {
+                        ForEach(HostConfig.LockWait.allCases, id: \.self) { wait in
+                            Text(PrivacyPolicy.Words.displaySeconds(wait.seconds)).tag(wait)
+                        }
+                    }
                     if let warning = privacyLock.warning {
                         Warning(warning)
                     }
                 }
             } footer: {
-                Footnote(lockAfterSession ? PrivacyPolicy.Words.footnoteOn(PrivacyPolicy.grace, sleeps: lockSleepsDisplay, onlyAway: lockOnlyAfterAway)
+                Footnote(lockAfterSession ? PrivacyPolicy.Words.footnoteOn(lockWait.seconds, drop: PrivacyPolicy.grace, sleeps: lockSleepsDisplay,
+                                                                           onlyAway: lockOnlyAfterAway,
+                                                                           unlockHere: darkenScreen && lockNotAfterUnlockHere)
                                           : PrivacyPolicy.Words.footnoteOff)
             }
             pairedDevices
@@ -179,16 +225,16 @@ struct DevicesPane: View {
     private var pairedDevices: some View {
         Section {
             if let removedName {
-                Text("\(removedName) can no longer connect. To use it again, pair it again.")
+                Text(String(format: NSLocalizedString("%1$@ can no longer connect. To use it again, pair it again.", comment: ""), String(describing: removedName)))
             }
             if let removeProblem {
-                Warning("\(removeProblem.name) is still paired: Sill couldn’t update the keychain (\(withoutFullStop(removeProblem.reason))). Try again.")
+                Warning(String(format: NSLocalizedString("%1$@ is still paired: Sill couldn’t update the keychain (%2$@). Try again.", comment: ""), String(describing: removeProblem.name), String(describing: withoutFullStop(removeProblem.reason))))
             }
             if unavailable != nil {
                 // The trust list lives with the key: unread, not empty.
-                Text("Your paired devices show here once Sill can use its key again.").foregroundStyle(.secondary)
+                Text(NSLocalizedString("Your paired devices show here once Sill can use its key again.", comment: "")).foregroundStyle(.secondary)
             } else if status.paired.isEmpty {
-                Text("No paired devices yet.").foregroundStyle(.secondary)
+                Text(NSLocalizedString("No paired devices yet.", comment: "")).foregroundStyle(.secondary)
             }
             ForEach(status.paired) { device in
                 PairedDeviceRow(device: device, now: now,
@@ -205,12 +251,12 @@ struct DevicesPane: View {
                                 },
                                 rename: { actions.rename(device.id, $0) })
             }
-            Button("Pair iPhone or iPad…") { actions.pair() }
+            Button(NSLocalizedString("Pair iPhone or iPad…", comment: "")) { actions.pair() }
                 .disabled(unavailable != nil)
         } header: {
-            Text("Paired Devices")
+            Text(NSLocalizedString("Paired Devices", comment: ""))
         } footer: {
-            Footnote("A paired device can see and control this Mac on your network, nearby, and from afar while Remote Access is on. If one is lost, remove it here.")
+            Footnote(NSLocalizedString("A paired device can see and control this Mac on your network, nearby, and from afar while Remote Access is on. If one is lost, remove it here.", comment: ""))
         }
     }
 }
@@ -230,10 +276,10 @@ struct PairedDeviceRow: View {
 
     var body: some View {
         LabeledContent {
-            Button("Remove", action: remove)
+            Button(NSLocalizedString("Remove", comment: ""), action: remove)
         } label: {
             if editing {
-                TextField("Name", text: $text)
+                TextField(NSLocalizedString("Name", comment: ""), text: $text)
                     .focused($focused)
                     .onSubmit {
                         rename(text)
@@ -258,14 +304,14 @@ struct PairedDeviceRow: View {
     /// "Paired Sep 25 over the USB cable · last connected 2 minutes ago over Wi‑Fi", "Paired Sep 24
     /// with the QR code · last connected yesterday through Tailscale".
     static func detail(_ device: PairedDeviceSummary, now: Date) -> String {
-        var out = "Paired \(day(device.pairedAt, now: now))"
+        var out = String(format: NSLocalizedString("Paired %1$@", comment: ""), String(describing: day(device.pairedAt, now: now)))
         if let method = device.displayMethod { out += " \(method)" }
         if let seen = device.lastSeen {
             let formatter = RelativeDateTimeFormatter()
             formatter.unitsStyle = .full
             formatter.dateTimeStyle = .named
-            let when = now.timeIntervalSince(seen) < 60 ? "just now" : formatter.localizedString(for: seen, relativeTo: now)
-            out += " · last connected \(when)"
+            let when = now.timeIntervalSince(seen) < 60 ? NSLocalizedString("just now", comment: "") : formatter.localizedString(for: seen, relativeTo: now)
+            out += String(format: NSLocalizedString(" · last connected %1$@", comment: ""), String(describing: when))
             if let route = device.lastRoute { out += " \(route)" }
         }
         return out
